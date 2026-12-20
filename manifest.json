@@ -1,0 +1,12 @@
+{
+  "name": "Family Dashboard",
+  "short_name": "Family",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#1c2321",
+  "theme_color": "#1c2321",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
