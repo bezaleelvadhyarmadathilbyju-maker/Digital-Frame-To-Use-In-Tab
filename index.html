@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <title>Family Frame</title>
 <meta name="claude:search" content="A digital photo frame for a tablet. Photos fade smoothly one after another with the time and date on top; portrait photos are paired side by side. Touch it to swipe to this week's schedule and a to-do list, then it returns to the photos by itself.">
@@ -7,11 +9,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+
 <style>
 :root{--bg:#1c2321;--panel:#252d2a;--line:#3a4541;--ink:#ece8dc;--mute:#9aa59f;--gold:#f2b84b;--sage:#8fb8a0;--serif:'Fraunces',Georgia,serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
-/* photo stage */
+
+/* Photo stage */
 #stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#2c3a36,#141a18)}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease;background:#000}
 .slide.on{opacity:1}
@@ -22,13 +26,16 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .kb img{flex:1;min-width:0;height:100%;object-fit:cover}
 .kb.sp img{flex:none;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 #empty{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding-bottom:14vh;color:var(--mute);font-size:clamp(18px,2.4vw,30px)}
-/* clock bar */
+
+/* Clock bar */
 #bar{position:fixed;top:0;left:0;right:0;z-index:6;padding:2.5vh 2vw 9vh;text-align:center;pointer-events:none;background:linear-gradient(rgba(0,0,0,.6),transparent);text-shadow:0 2px 14px rgba(0,0,0,.65)}
 #time{font-family:var(--serif);font-weight:700;font-size:clamp(44px,7.5vw,104px);line-height:1}
 #date{font-size:clamp(16px,2.4vw,32px);margin-top:.5vh;color:#f4f0e6}
-/* touch layer */
+
+/* Touch layer */
 #ui{position:fixed;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .45s}
-#ui.on{opacity:1}#ui.live{pointer-events:auto}
+#ui.on{opacity:1}
+#ui.live{pointer-events:auto}
 #pages{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #pages::-webkit-scrollbar{display:none}
 section{flex:0 0 100%;scroll-snap-align:start;height:100%;display:flex;flex-direction:column;overflow-y:auto}
@@ -44,16 +51,19 @@ h2{font-family:var(--serif);font-weight:500;font-size:clamp(22px,3.4vw,40px);mar
 .empty{color:var(--mute);padding:2vh 0;font-size:clamp(16px,2vw,26px)}
 #tabs{display:flex;gap:1vw;margin-bottom:2vh;flex-wrap:wrap}
 .tab{background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:12px;padding:1.2vh 1.6vw;font:inherit;font-size:clamp(16px,2vw,26px)}
-.tab.on{background:var(--gold);color:#1c2321;border-color:var(--gold)}.tab.tdy{border-color:var(--gold)}
+.tab.on{background:var(--gold);color:#1c2321;border-color:var(--gold)}
+.tab.tdy{border-color:var(--gold)}
 .todo{display:flex;align-items:center;gap:1.5vw;padding:1.6vh 0;border-bottom:1px solid var(--line);font-size:clamp(20px,2.6vw,34px)}
 .box{width:1.1em;height:1.1em;border:2px solid var(--mute);border-radius:6px;flex:none;display:grid;place-items:center}
-.todo.done{opacity:.4;text-decoration:line-through}.todo.done .box{background:var(--sage);border-color:var(--sage);color:#1c2321}
+.todo.done{opacity:.4;text-decoration:line-through}
+.todo.done .box{background:var(--sage);border-color:var(--sage);color:#1c2321}
 .del{margin-left:auto;background:none;border:0;color:var(--mute);font-size:1.1em;padding:0 .4em}
 .add{position:fixed;right:3vw;bottom:3.5vh;z-index:7;width:64px;height:64px;border-radius:50%;border:0;background:var(--gold);color:#1c2321;font-size:36px;line-height:1;display:none}
 .add.show{display:block}
 #dots{position:fixed;left:0;right:0;bottom:2vh;z-index:7;display:none;justify-content:center;gap:12px;pointer-events:none}
 #dots.show{display:flex}
-#dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}#dots i.on{background:var(--gold)}
+#dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+#dots i.on{background:var(--gold)}
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
 .sheet.open{display:flex}
 .sheet form,.sheet .card{background:var(--panel);width:min(680px,100%);max-height:90vh;overflow:auto;padding:3vh 3vw;border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:1.6vh}
@@ -64,13 +74,19 @@ input,select{font:inherit;font-size:22px;padding:1.4vh 1.2vw;border-radius:10px;
 .sheet .btn.alt{background:none;border-color:var(--line);color:var(--ink)}
 .small{color:var(--mute);font-size:16px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
-.th{position:relative;aspect-ratio:1}.th img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.th{position:relative;aspect-ratio:1}
+.th img{width:100%;height:100%;object-fit:cover;border-radius:8px}
 .th button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff}
 #toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);z-index:30;background:var(--panel);padding:1.2vh 2vw;border-radius:99px;font-size:20px;display:none}
-#dim{position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}#dim.on{opacity:.65}
+#dim{position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
+#dim.on{opacity:.65}
 @media (prefers-reduced-motion:reduce){.slide.on .kb{animation:none}.slide{transition-duration:.5s}}
-</style></head><body>
-<div id="stage"></div><div id="empty">Tap the screen, then tap ⚙ and Add photos</div>
+</style>
+</head>
+
+<body>
+<div id="stage"></div>
+<div id="empty">Tap the screen, then tap ⚙ and Add photos</div>
 <div id="bar"><div id="time"></div><div id="date"></div></div>
 
 <div id="ui">
@@ -79,143 +95,369 @@ input,select{font:inherit;font-size:22px;padding:1.4vh 1.2vw;border-radius:10px;
    <div id="chip"></div>
    <div class="hint">Swipe left for this week and your to-do list</div>
   </section>
-  <section class="pn" id="week"><h2>This week</h2><div id="tabs"></div><div id="weekList"></div></section>
-  <section class="pn" id="todos"><h2>To do</h2><div id="todoList"></div><button class="btn alt" id="clear" style="align-self:flex-start;margin-top:2vh">Clear finished</button></section>
+  <section class="pn" id="week">
+   <h2>This week</h2>
+   <div id="tabs"></div>
+   <div id="weekList"></div>
+  </section>
+  <section class="pn" id="todos">
+   <h2>To do</h2>
+   <div id="todoList"></div>
+   <button class="btn alt" id="clear" style="align-self:flex-start;margin-top:2vh">Clear finished</button>
+  </section>
  </div>
 </div>
+
 <div id="dots"><i></i><i></i><i></i></div>
 <button class="add" id="addBtn" aria-label="Add">+</button>
 <input type="file" id="pick" accept="image/*" multiple hidden>
 
-<div class="sheet" id="evSheet"><form id="evForm">
+<div class="sheet" id="evSheet">
+<form id="evForm">
  <h2 style="margin:0">Add to schedule</h2>
  <input id="evTitle" placeholder="e.g. Pick up Mia from school" required>
- <div class="two"><input id="evTime" type="time" required style="flex:1"><select id="evKind" style="flex:1"><option value="event">Event</option><option value="pickup">Pickup</option></select></div>
+ <div class="two">
+  <input id="evTime" type="time" required style="flex:1">
+  <select id="evKind" style="flex:1">
+   <option value="event">Event</option>
+   <option value="pickup">Pickup</option>
+  </select>
+ </div>
  <input id="evWho" placeholder="Who? (optional)">
  <select id="evDay"></select>
- <div class="two"><button class="btn" type="submit">Save</button><button class="btn alt" type="button" data-close>Cancel</button></div>
-</form></div>
-<div class="sheet" id="tdSheet"><form id="tdForm">
+ <div class="two">
+  <button class="btn" type="submit">Save</button>
+  <button class="btn alt" type="button" data-close>Cancel</button>
+ </div>
+</form>
+</div>
+
+<div class="sheet" id="tdSheet">
+<form id="tdForm">
  <h2 style="margin:0">Add a to-do</h2>
  <input id="tdText" placeholder="e.g. Buy milk" required>
- <div class="two"><button class="btn" type="submit">Save</button><button class="btn alt" type="button" data-close>Cancel</button></div>
-</form></div>
-<div class="sheet" id="setSheet"><div class="card">
+ <div class="two">
+  <button class="btn" type="submit">Save</button>
+  <button class="btn alt" type="button" data-close>Cancel</button>
+ </div>
+</form>
+</div>
+
+<div class="sheet" id="setSheet">
+<div class="card">
  <h2 style="margin:0">Photo settings</h2>
- <div class="small">Change photo every</div><div class="two" id="secs"></div>
- <div class="small" id="cnt"></div><div id="grid"></div>
- <div class="two"><button class="btn" id="addPh2">Add photos</button><button class="btn alt" data-close>Done</button></div>
-</div></div>
-<div class="sheet" id="awSheet"><div class="card"><h2 style="margin:0">Keep screen on</h2><p class="small">Tap below once so the frame can stop the tablet from sleeping.</p><button class="btn" id="awBtn">Keep awake</button></div></div>
-<div class="sheet" id="addSheet"><div class="card">
+ <div class="small">Change photo every</div>
+ <div class="two" id="secs"></div>
+ <div class="small" id="cnt"></div>
+ <div id="grid"></div>
+ <div class="two">
+  <button class="btn" id="addPh2">Add photos</button>
+  <button class="btn alt" data-close>Done</button>
+ </div>
+</div>
+</div>
+
+<div class="sheet" id="awSheet">
+<div class="card">
+ <h2 style="margin:0">Keep screen on</h2>
+ <p class="small">Tap below once so the frame can stop the tablet from sleeping.</p>
+ <button class="btn" id="awBtn">Keep awake</button>
+</div>
+</div>
+
+<div class="sheet" id="addSheet">
+<div class="card">
  <h2 style="margin:0">Add photos</h2>
  <div style="display:flex;align-items:center;gap:3vw;flex-wrap:wrap">
   <div id="qr" style="background:#fff;padding:12px;border-radius:12px;width:min(240px,55vw);min-height:100px"></div>
-  <div style="flex:1;min-width:200px"><p style="font-size:20px">Scan this with your phone camera, then choose your photos.</p><p class="small" id="qrStatus">Getting ready…</p></div>
+  <div style="flex:1;min-width:200px">
+   <p style="font-size:20px">Scan this with your phone camera, then choose your photos.</p>
+   <p class="small" id="qrStatus">Getting ready…</p>
+  </div>
  </div>
- <div class="two"><button class="btn alt" id="fromTab">From this tablet</button><button class="btn" data-close>Done</button></div>
-</div></div>
-<div id="toast"></div><div id="dim"></div>
+ <div class="two">
+  <button class="btn alt" id="fromTab">From this tablet</button>
+  <button class="btn" data-close>Done</button>
+ </div>
+</div>
+</div>
+
+<div id="toast"></div>
+<div id="dim"></div>
 
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
+
 <script>
 const $=s=>document.querySelector(s),DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
-const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' am':' pm')};
+
 let events=load('ev',[]),todos=load('td',[]),secs=load('secs',10),sel=new Date().getDay(),page=0,pend=null,active=false,idle,photos=[],q=[],cur=null,timer;
-const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2500)};
 
-/* ---------- photo storage (IndexedDB) ---------- */
-const db=new Promise((res,rej)=>{const r=indexedDB.open('frame',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
-const tx=async(m,f)=>{const d=await db;return new Promise((res,rej)=>{const t=d.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const toast=m=>{
+ const t=$('#toast');
+ t.textContent=m;
+ t.style.display='block';
+ clearTimeout(t._t);
+ t._t=setTimeout(()=>t.style.display='none',2500);
+};
+
+/* ---------- Photo storage ---------- */
+const db=new Promise((res,rej)=>{
+ const r=indexedDB.open('frame',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});
+ r.onsuccess=()=>res(r.result);
+ r.onerror=()=>rej(r.error);
+});
+
+const tx=async(m,f)=>{
+ const d=await db;
+ return new Promise((res,rej)=>{
+  const t=d.transaction('p',m),q=f(t.objectStore('p'));
+  t.oncomplete=()=>res(q&&q.result);
+  t.onerror=()=>rej(t.error);
+ });
+};
+
 async function shrink(file){
- let b;try{b=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){b=await createImageBitmap(file)}
- const k=Math.min(1,1920/Math.max(b.width,b.height)),w=Math.round(b.width*k),h=Math.round(b.height*k),c=document.createElement('canvas');
- c.width=w;c.height=h;c.getContext('2d').drawImage(b,0,0,w,h);
- const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));return{id:uid(),blob,w,h,t:Date.now()}}
+ let b;
+ try{b=await createImageBitmap(file,{imageOrientation:'from-image'})}
+ catch(e){b=await createImageBitmap(file)}
+ const k=Math.min(1,1920/Math.max(b.width,b.height));
+ const w=Math.round(b.width*k),h=Math.round(b.height*k),c=document.createElement('canvas');
+ c.width=w;c.height=h;
+ c.getContext('2d').drawImage(b,0,0,w,h);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+ return{id:uid(),blob,w,h,t:Date.now()};
+}
+
 $('#pick').onchange=async e=>{
- const fs=[...e.target.files];let n=0;
- for(const f of fs){try{toast('Adding photo '+(++n)+' of '+fs.length+'…');const p=await shrink(f);await tx('readwrite',s=>s.put(p));photos.push({...p,url:URL.createObjectURL(p.blob)})}catch(err){toast('Could not add one photo')}}
- e.target.value='';q=[];toast(n+' photo'+(n===1?'':'s')+' added');afterPhotos();if(!cur)next()};
-function afterPhotos(){$('#empty').style.display=photos.length?'none':'flex';renderSet()}
+ const fs=[...e.target.files];
+ let n=0;
+ for(const f of fs){
+  try{
+   toast('Adding photo '+(++n)+' of '+fs.length+'…');
+   const p=await shrink(f);
+   await tx('readwrite',s=>s.put(p));
+   photos.push({...p,url:URL.createObjectURL(p.blob)});
+  }catch(err){toast('Could not add one photo')}
+ }
+ e.target.value='';
+ q=[];
+ toast(n+' photo'+(n===1?'':'s')+' added');
+ afterPhotos();
+ if(!cur)next();
+};
 
-/* ---------- slideshow ---------- */
+function afterPhotos(){
+ $('#empty').style.display=photos.length?'none':'flex';
+ renderSet();
+}
+
+/* ---------- Slideshow ---------- */
 function build(){
- const a=[...photos].sort(()=>Math.random()-.5),ps=a.filter(p=>p.h>p.w),s=a.filter(p=>p.h<=p.w).map(p=>[p]);
+ const a=[...photos].sort(()=>Math.random()-.5);
+ const ps=a.filter(p=>p.h>p.w);
+ const s=a.filter(p=>p.h<=p.w).map(p=>[p]);
  while(ps.length)s.push(ps.length>1?[ps.shift(),ps.shift()]:[ps.shift()]);
- return s.sort(()=>Math.random()-.5)}
-async function show(g){
- const el=document.createElement('div'),single=g.length===1&&g[0].h>g[0].w;el.className='slide';
- if(single)el.innerHTML='<div class="bg" style="background-image:url('+g[0].url+')"></div>';
- const kb=document.createElement('div');kb.className='kb'+(single?' sp':'');
- kb.style.transformOrigin=(30+Math.random()*40)+'% '+(30+Math.random()*40)+'%';
- const imgs=g.map(p=>{const i=new Image();i.src=p.url;i.alt='';kb.appendChild(i);return i});
- el.appendChild(kb);el.style.setProperty('--dur',(secs+4)+'s');
- await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));
- $('#stage').appendChild(el);void el.offsetWidth;el.classList.add('on');
- if(cur){const o=cur;o.classList.remove('on');setTimeout(()=>o.remove(),2000)}cur=el}
-function next(){if(!photos.length)return;if(!q.length)q=build();show(q.shift())}
-function loop(){clearTimeout(timer);timer=setTimeout(()=>{if(!active)next();loop()},secs*1000)}
+ return s.sort(()=>Math.random()-.5);
+}
 
-/* ---------- clock ---------- */
+async function show(g){
+ const el=document.createElement('div');
+ const single=g.length===1&&g[0].h>g[0].w;
+ el.className='slide';
+ if(single)el.innerHTML='<div class="bg" style="background-image:url('+g[0].url+')"></div>';
+ const kb=document.createElement('div');
+ kb.className='kb'+(single?' sp':'');
+ kb.style.transformOrigin=(30+Math.random()*40)+'% '+(30+Math.random()*40)+'%';
+ const imgs=g.map(p=>{
+  const i=new Image();
+  i.src=p.url;
+  i.alt='';
+  kb.appendChild(i);
+  return i;
+ });
+ el.appendChild(kb);
+ el.style.setProperty('--dur',(secs+4)+'s');
+ await Promise.all(imgs.map(i=>i.decode().catch(()=>{})));
+ $('#stage').appendChild(el);
+ void el.offsetWidth;
+ el.classList.add('on');
+ if(cur){
+  const o=cur;
+  o.classList.remove('on');
+  setTimeout(()=>o.remove(),2000);
+ }
+ cur=el;
+}
+
+function next(){
+ if(!photos.length)return;
+ if(!q.length)q=build();
+ show(q.shift());
+}
+
+function loop(){
+ clearTimeout(timer);
+ timer=setTimeout(()=>{
+  if(!active)next();
+  loop();
+ },secs*1000);
+}
+
+/* ---------- Clock ---------- */
 function tick(){
  const n=new Date(),h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0');
  $('#time').textContent=(h%12||12)+':'+m+' '+(h<12?'am':'pm');
  $('#date').textContent=n.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
  $('#dim').classList.toggle('on',h>=22||h<6);
- const hm=String(h).padStart(2,'0')+':'+m,nx=dayEvents(n.getDay()).find(e=>e.time>=hm);
+ const hm=String(h).padStart(2,'0')+':'+m;
+ const nx=dayEvents(n.getDay()).find(e=>e.time>=hm);
  $('#chip').textContent=nx?'Next: '+nx.title+' at '+fmt(nx.time):'';
 }
 
-/* ---------- schedule ---------- */
+/* ---------- Schedule ---------- */
 const dayEvents=d=>events.filter(e=>e.day==='all'||+e.day===d).sort((a,b)=>a.time.localeCompare(b.time));
+
 function renderWeek(){
  const td=new Date().getDay(),l=dayEvents(sel);
  $('#tabs').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button class="tab ${d===sel?'on':''} ${d===td?'tdy':''}" data-d="${d}">${DAYS[d]}</button>`).join('');
  $('#weekList').innerHTML=l.length?l.map(e=>`<div class="row"><span class="t">${fmt(e.time)}</span><span>${esc(e.title)}</span>${e.kind==='pickup'?'<span class="pk">pickup</span>':''}<span class="w">${esc(e.who||'')}</span><button class="del" data-e="${e.id}">✕</button></div>`).join(''):'<div class="empty">Nothing planned for this day. Tap + to add.</div>';
 }
-$('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){sel=+b.dataset.d;renderWeek()}};
+
+$('#tabs').onclick=e=>{
+ const b=e.target.closest('.tab');
+ if(b){sel=+b.dataset.d;renderWeek()}
+};
+
 $('#weekList').onclick=e=>{
- const b=e.target.closest('[data-e]');if(!b)return;
- if(pend===b.dataset.e){events=events.filter(x=>x.id!==pend);save('ev',events);pend=null;renderWeek();tick()}
- else{pend=b.dataset.e;b.textContent='Delete?';b.style.color='var(--gold)';setTimeout(()=>{pend=null;renderWeek()},3000)}};
+ const b=e.target.closest('[data-e]');
+ if(!b)return;
+ if(pend===b.dataset.e){
+  events=events.filter(x=>x.id!==pend);
+  save('ev',events);
+  pend=null;
+  renderWeek();
+  tick();
+ }else{
+  pend=b.dataset.e;
+  b.textContent='Delete?';
+  b.style.color='var(--gold)';
+  setTimeout(()=>{pend=null;renderWeek()},3000);
+ }
+};
+
 function renderTodos(){
  $('#todoList').innerHTML=todos.length?todos.map(t=>`<div class="todo ${t.done?'done':''}" data-id="${t.id}"><span class="box">${t.done?'✓':''}</span><span>${esc(t.text)}</span><button class="del" data-x="${t.id}">✕</button></div>`).join(''):'<div class="empty">All clear. Tap + to add a job.</div>';
 }
+
 $('#todoList').onclick=e=>{
  const x=e.target.closest('[data-x]');
  if(x)todos=todos.filter(t=>t.id!==x.dataset.x);
- else{const r=e.target.closest('.todo');if(!r)return;const t=todos.find(t=>t.id===r.dataset.id);t.done=!t.done}
- save('td',todos);renderTodos()};
-$('#clear').onclick=()=>{todos=todos.filter(t=>!t.done);save('td',todos);renderTodos()};
+ else{
+  const r=e.target.closest('.todo');
+  if(!r)return;
+  const t=todos.find(t=>t.id===r.dataset.id);
+  t.done=!t.done;
+ }
+ save('td',todos);
+ renderTodos();
+};
 
-/* ---------- sheets + settings ---------- */
+$('#clear').onclick=()=>{
+ todos=todos.filter(t=>!t.done);
+ save('td',todos);
+ renderTodos();
+};
+
+/* ---------- Sheets and settings ---------- */
 $('#evDay').innerHTML='<option value="all">Every day</option>'+[1,2,3,4,5,6,0].map(d=>`<option value="${d}">Every ${DAYS[d]}</option>`).join('');
-const open=id=>$(id).classList.add('open'),close=()=>{document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));stopPhone()};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{close();rs()});
-document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{if(e.target===s)close()});
-$('#addBtn').onclick=()=>{if(page===2){open('#tdSheet');$('#tdText').focus()}else{$('#evDay').value=String(sel);open('#evSheet')}};
-$('#evForm').onsubmit=e=>{e.preventDefault();events.push({id:uid(),title:$('#evTitle').value.trim(),time:$('#evTime').value,kind:$('#evKind').value,who:$('#evWho').value.trim(),day:$('#evDay').value});save('ev',events);e.target.reset();close();renderWeek();tick()};
-$('#tdForm').onsubmit=e=>{e.preventDefault();todos.push({id:uid(),text:$('#tdText').value.trim(),done:false});save('td',todos);e.target.reset();close();renderTodos()};
 
-/* ---------- add photos: this tablet or phone QR ---------- */
+const open=id=>$(id).classList.add('open');
+const close=()=>{
+ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('open'));
+ stopPhone();
+};
+
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{
+ close();
+ rs();
+});
+
+document.querySelectorAll('.sheet').forEach(s=>s.onclick=e=>{
+ if(e.target===s)close();
+});
+
+$('#addBtn').onclick=()=>{
+ if(page===2){
+  open('#tdSheet');
+  $('#tdText').focus();
+ }else{
+  $('#evDay').value=String(sel);
+  open('#evSheet');
+ }
+};
+
+$('#evForm').onsubmit=e=>{
+ e.preventDefault();
+ events.push({
+  id:uid(),
+  title:$('#evTitle').value.trim(),
+  time:$('#evTime').value,
+  kind:$('#evKind').value,
+  who:$('#evWho').value.trim(),
+  day:$('#evDay').value
+ });
+ save('ev',events);
+ e.target.reset();
+ close();
+ renderWeek();
+ tick();
+};
+
+$('#tdForm').onsubmit=e=>{
+ e.preventDefault();
+ todos.push({id:uid(),text:$('#tdText').value.trim(),done:false});
+ save('td',todos);
+ e.target.reset();
+ close();
+ renderTodos();
+};
+
+/* ---------- Add photos: tablet or phone QR ---------- */
 let peer=null,got=0;
-function stopPhone(){if(peer){try{peer.destroy()}catch(e){}peer=null}}
+
+function stopPhone(){
+ if(peer){
+  try{peer.destroy()}catch(e){}
+  peer=null;
+ }
+}
+
 function startPhone(){
- stopPhone();got=0;$('#qr').innerHTML='';
- if(typeof Peer==='undefined'||typeof qrcode==='undefined'){$('#qrStatus').textContent='Phone upload needs the internet. Use "From this tablet" instead.';return}
+ stopPhone();
+ got=0;
+ $('#qr').innerHTML='';
+ if(typeof Peer==='undefined'||typeof qrcode==='undefined'){
+  $('#qrStatus').textContent='Phone upload needs the internet. Use "From this tablet" instead.';
+  return;
+ }
  $('#qrStatus').textContent='Getting ready…';
  const id='frame-'+Math.random().toString(36).slice(2,10);
  peer=new Peer(id);
  peer.on('open',()=>{
-  const url=new URL('upload.html',location.href).href+'#'+id,c=qrcode(0,'M');
-  c.addData(url);c.make();
+  const url=new URL('upload.html',location.href).href+'#'+id;
+  const c=qrcode(0,'M');
+  c.addData(url);
+  c.make();
   $('#qr').innerHTML=c.createSvgTag({cellSize:6,margin:0,scalable:true});
-  $('#qrStatus').textContent='Waiting for your phone…'});
+  $('#qrStatus').textContent='Waiting for your phone…';
+ });
  peer.on('connection',conn=>{
   $('#qrStatus').textContent='Phone connected';
   conn.on('data',async d=>{
@@ -223,17 +465,31 @@ function startPhone(){
    try{
     const p=await shrink(new Blob([d.buf],{type:d.type||'image/jpeg'}));
     await tx('readwrite',s=>s.put(p));
-    photos.push({...p,url:URL.createObjectURL(p.blob)});q=[];afterPhotos();if(!cur)next();
-    got++;rs();$('#qrStatus').textContent='Received '+got+' photo'+(got===1?'':'s');
+    photos.push({...p,url:URL.createObjectURL(p.blob)});
+    q=[];
+    afterPhotos();
+    if(!cur)next();
+    got++;
+    rs();
+    $('#qrStatus').textContent='Received '+got+' photo'+(got===1?'':'s');
     conn.send({t:'ok'});
    }catch(e){conn.send({t:'err'})}
   });
   conn.on('close',()=>{$('#qrStatus').textContent='Phone disconnected. Waiting…'});
  });
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
- peer.on('error',e=>{$('#qrStatus').textContent='Could not connect ('+(e.type||'error')+'). Close and try again.'});
+ peer.on('error',e=>{
+  $('#qrStatus').textContent='Could not connect ('+(e.type||'error')+'). Close and try again.';
+ });
 }
-function openAdd(){close();$('#customPanel').classList.remove('open');open('#addSheet');startPhone()}
+
+function openAdd(){
+ close();
+ $('#customPanel').classList.remove('open');
+ open('#addSheet');
+ startPhone();
+}
+
 $('#addPh2').onclick=openAdd;
 $('#fromTab').onclick=()=>$('#pick').click();
 
@@ -242,854 +498,823 @@ function renderSet(){
  $('#cnt').textContent='Your photos ('+photos.length+')';
  $('#grid').innerHTML=photos.length?photos.map(p=>`<div class="th"><img src="${p.url}" alt=""><button data-p="${p.id}" aria-label="Remove photo">✕</button></div>`).join(''):'<div class="small">No photos yet. Tap Add photos.</div>';
 }
-$('#secs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;secs=+b.dataset.s;save('secs',secs);renderSet();loop();toast('Photos change every '+secs+' seconds')};
-$('#grid').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=photos.find(x=>x.id===b.dataset.p);photos=photos.filter(x=>x!==p);URL.revokeObjectURL(p.url);await tx('readwrite',s=>s.delete(p.id));q=[];afterPhotos()};
 
-/* ---------- touch / idle ---------- */
+$('#secs').onclick=e=>{
+ const b=e.target.closest('[data-s]');
+ if(!b)return;
+ secs=+b.dataset.s;
+ save('secs',secs);
+ renderSet();
+ loop();
+ toast('Photos change every '+secs+' seconds');
+};
+
+$('#grid').onclick=async e=>{
+ const b=e.target.closest('[data-p]');
+ if(!b)return;
+ const p=photos.find(x=>x.id===b.dataset.p);
+ if(!p)return;
+ photos=photos.filter(x=>x!==p);
+ URL.revokeObjectURL(p.url);
+ await tx('readwrite',s=>s.delete(p.id));
+ q=[];
+ afterPhotos();
+};
+
+/* ---------- Touch and idle ---------- */
 function setActive(a){
- active=a;$('#ui').classList.toggle('on',a);$('#dots').classList.toggle('show',a);
+ active=a;
+ $('#ui').classList.toggle('on',a);
+ $('#dots').classList.toggle('show',a);
  if(a)setTimeout(()=>{if(active)$('#ui').classList.add('live')},400);
- else{$('#ui').classList.remove('live');close();$('#pages').scrollTo({left:0});page=0;sync()}
- rs()}
-function rs(){clearTimeout(idle);if(active)idle=setTimeout(()=>{if(document.querySelector('.sheet.open')||$('#customPanel').classList.contains('open')){rs();return}setActive(false)},30000)}
-function sync(){document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===page));$('#addBtn').classList.toggle('show',active&&page>0)}
-document.addEventListener('pointerdown',()=>{if(!active)setActive(true);else{rs();}},true);
-document.addEventListener('pointermove',()=>{if(active)rs()},true);
-$('#pages').onscroll=()=>{page=Math.round($('#pages').scrollLeft/$('#pages').clientWidth);sync();rs()};
-/* clock and date show only on the home screen */
-$('#pages').addEventListener('scroll',()=>{const p=$('#pages');$('#bar').style.opacity=Math.max(0,1-(p.scrollLeft/p.clientWidth)*2)},{passive:true});
+ else{
+  $('#ui').classList.remove('live');
+  close();
+  $('#pages').scrollTo({left:0});
+  page=0;
+  sync();
+ }
+ rs();
+}
 
-/* ---------- keep awake ---------- */
+function rs(){
+ clearTimeout(idle);
+ if(active)idle=setTimeout(()=>{
+  if(document.querySelector('.sheet.open')||$('#customPanel').classList.contains('open')){
+   rs();
+   return;
+  }
+  setActive(false);
+ },30000);
+}
+
+function sync(){
+ document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===page));
+ $('#addBtn').classList.toggle('show',active&&page>0);
+}
+
+document.addEventListener('pointerdown',()=>{
+ if(!active)setActive(true);
+ else rs();
+},true);
+
+document.addEventListener('pointermove',()=>{
+ if(active)rs();
+},true);
+
+$('#pages').onscroll=()=>{
+ page=Math.round($('#pages').scrollLeft/$('#pages').clientWidth);
+ sync();
+ rs();
+};
+
+$('#pages').addEventListener('scroll',()=>{
+ const p=$('#pages');
+ $('#bar').style.opacity=Math.max(0,1-(p.scrollLeft/p.clientWidth)*2);
+},{passive:true});
+
+/* ---------- Keep awake ---------- */
 let lock=null;
-async function wake(){try{if('wakeLock' in navigator){lock=await navigator.wakeLock.request('screen');lock.onrelease=()=>lock=null;return true}}catch(e){}return false}
-$('#awBtn').onclick=async()=>{await wake();close()};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
 
-/* ---------- start ---------- */
+async function wake(){
+ try{
+  if('wakeLock' in navigator){
+   lock=await navigator.wakeLock.request('screen');
+   lock.onrelease=()=>lock=null;
+   return true;
+  }
+ }catch(e){}
+ return false;
+}
+
+$('#awBtn').onclick=async()=>{
+ await wake();
+ close();
+};
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible')wake();
+});
+
+/* ---------- Start ---------- */
 (async()=>{
- try{photos=(await tx('readonly',s=>s.getAll())||[]).sort((a,b)=>a.t-b.t).map(p=>({...p,url:URL.createObjectURL(p.blob)}))}catch(e){}
- afterPhotos();renderWeek();renderTodos();tick();sync();next();loop();setInterval(tick,15000);
+ try{
+  photos=(await tx('readonly',s=>s.getAll())||[])
+   .sort((a,b)=>a.t-b.t)
+   .map(p=>({...p,url:URL.createObjectURL(p.blob)}));
+ }catch(e){}
+ afterPhotos();
+ renderWeek();
+ renderTodos();
+ tick();
+ sync();
+ next();
+ loop();
+ setInterval(tick,15000);
  if(!await wake()&&'wakeLock' in navigator)open('#awSheet');
 })();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script>
 
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
 
 <!-- PRIVATE ACCESS SCREEN -->
 <style>
-#privateGate {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    background: #101815;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: Arial, sans-serif;
-}
-
-#privateGate .gate-card {
-    width: 90%;
-    max-width: 400px;
-    padding: 40px 30px;
-    background: #252d2a;
-    border: 1px solid #3a4541;
-    border-radius: 20px;
-    text-align: center;
-    color: #ece8dc;
-}
-
-#privateGate input {
-    margin: 20px 0 12px;
-}
-
-#privateGate button {
-    width: 100%;
-    padding: 15px;
-    border: none;
-    border-radius: 10px;
-    background: #f2b84b;
-    color: #1c2321;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-#gateError {
-    color: #ff8585;
-    margin-top: 15px;
-    font-size: 14px;
-}
+#privateGate{position:fixed;inset:0;z-index:99999;background:#101815;display:flex;align-items:center;justify-content:center;font-family:Arial,sans-serif}
+#privateGate .gate-card{width:90%;max-width:400px;padding:40px 30px;background:#252d2a;border:1px solid #3a4541;border-radius:20px;text-align:center;color:#ece8dc}
+#privateGate input{margin:20px 0 12px}
+#privateGate button{width:100%;padding:15px;border:none;border-radius:10px;background:#f2b84b;color:#1c2321;font-weight:bold;cursor:pointer}
+#gateError{color:#ff8585;margin-top:15px;font-size:14px}
 </style>
 
 <div id="privateGate">
-    <div class="gate-card">
-        <div style="font-size:45px">🔐</div>
-        <h1>PRIVATE ACCESS</h1>
-        <p>Enter your access code to continue.</p>
-
-        <input
-            type="password"
-            id="gateCode"
-            placeholder="Enter access code"
-            autocomplete="off"
-        >
-
-        <button onclick="unlockPrivateSite()">
-            UNLOCK WEBSITE
-        </button>
-
-        <div id="gateError"></div>
-    </div>
+ <div class="gate-card">
+  <div style="font-size:45px">🔐</div>
+  <h1>PRIVATE ACCESS</h1>
+  <p>Enter your access code to continue.</p>
+  <input type="password" id="gateCode" placeholder="Enter access code" autocomplete="off">
+  <button onclick="unlockPrivateSite()">UNLOCK WEBSITE</button>
+  <div id="gateError"></div>
+ </div>
 </div>
 
 <script>
-const PRIVATE_CODE = "F4MI7YFRAM3#2876";
-const UNLOCK_KEY = "familyFrameUnlocked";
+const PRIVATE_CODE="F4MI7YFRAM3#2876";
+const UNLOCK_KEY="familyFrameUnlocked";
 
-function unlockPrivateSite() {
-    const entered = document.getElementById("gateCode").value;
-
-    if (entered === PRIVATE_CODE) {
-        localStorage.setItem(UNLOCK_KEY, "true");
-        document.getElementById("privateGate").remove();
-    } else {
-        document.getElementById("gateError").textContent =
-            "Incorrect access code. Try again.";
-    }
+function unlockPrivateSite(){
+ const entered=document.getElementById("gateCode").value;
+ if(entered===PRIVATE_CODE){
+  localStorage.setItem(UNLOCK_KEY,"true");
+  document.getElementById("privateGate").remove();
+ }else{
+  document.getElementById("gateError").textContent="Incorrect access code. Try again.";
+ }
 }
 
-if (localStorage.getItem(UNLOCK_KEY) === "true") {
-    document.getElementById("privateGate").remove();
+if(localStorage.getItem(UNLOCK_KEY)==="true"){
+ document.getElementById("privateGate").remove();
 }
 
-document.getElementById("gateCode").addEventListener(
-    "keydown",
-    function(event) {
-        if (event.key === "Enter") {
-            unlockPrivateSite();
-        }
-    }
-);
+document.getElementById("gateCode").addEventListener("keydown",function(event){
+ if(event.key==="Enter")unlockPrivateSite();
+});
 </script>
 
 <style>
 /* FAMILY FRAME CUSTOMISATION */
+#gearBtn{position:fixed;top:18px;right:18px;z-index:500;display:none;width:48px;height:48px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(25,32,29,.78);color:#f2b84b;font-size:25px;cursor:pointer;backdrop-filter:blur(12px)}
+#gearBtn.show{display:block}
+#customPanel{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);font-family:system-ui,sans-serif}
+#customPanel.open{display:flex}
+#customPanel .cp-card{width:min(620px,100%);max-height:90vh;overflow:auto;background:#252d2a;color:#ece8dc;border:1px solid #46524c;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:13px}
+#customPanel h2{font-size:25px;margin:0}
+#customPanel p{color:#aeb9b2;line-height:1.45}
+#customPanel label{font-size:14px;color:#cbd4ce;display:block;margin-bottom:5px}
+#customPanel input{width:100%;padding:11px;border-radius:9px;border:1px solid #46524c;background:#18201d;color:#fff;font-size:16px}
+#customPanel input[type="range"]{padding:0}
+#customPanel input[type="color"]{min-height:42px}
+#customPanel .cp-row{display:flex;gap:10px;flex-wrap:wrap}
+#customPanel .cp-row>*{flex:1;min-width:130px}
+#customPanel button{padding:11px 14px;border:0;border-radius:10px;background:#f2b84b;color:#1c2321;font-weight:700;font-size:15px;cursor:pointer}
+#customPanel button.secondary{background:#34413b;color:#ece8dc;border:1px solid #526057}
 
-#gearBtn {
-    position:fixed;
-    top:18px;
-    right:18px;
-    z-index:500;
-    display:none;
-    width:48px;
-    height:48px;
-    border:1px solid rgba(255,255,255,.28);
-    border-radius:50%;
-    background:rgba(25,32,29,.78);
-    color:#f2b84b;
-    font-size:25px;
-    cursor:pointer;
-    backdrop-filter:blur(12px);
+/* Weather widget */
+#weatherWidget{
+ position:fixed;
+ right:22px;
+ bottom:22px;
+ z-index:8;
+ display:none;
+ width:min(340px,calc(100vw - 24px));
+ max-height:55vh;
+ overflow-y:auto;
+ padding:16px;
+ border-radius:18px;
+ background:rgba(25,34,30,.88);
+ border:1px solid rgba(255,255,255,.18);
+ color:#fff;
+ backdrop-filter:blur(14px);
+ box-shadow:0 12px 40px #0006;
 }
-
-#gearBtn.show {
-    display:block;
-}
-
-#customPanel {
-    position:fixed;
-    inset:0;
-    z-index:100000;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:18px;
-    background:rgba(0,0,0,.72);
-    backdrop-filter:blur(10px);
-    font-family:system-ui,sans-serif;
-}
-
-#customPanel.open {
-    display:flex;
-}
-
-#customPanel .cp-card {
-    width:min(620px,100%);
-    max-height:90vh;
-    overflow:auto;
-    background:#252d2a;
-    color:#ece8dc;
-    border:1px solid #46524c;
-    border-radius:20px;
-    padding:22px;
-    display:flex;
-    flex-direction:column;
-    gap:13px;
-}
-
-#customPanel h2 {
-    font-size:25px;
-    margin:0;
-}
-
-#customPanel p {
-    color:#aeb9b2;
-    line-height:1.45;
-}
-
-#customPanel label {
-    font-size:14px;
-    color:#cbd4ce;
-    display:block;
-    margin-bottom:5px;
-}
-
-#customPanel input {
-    width:100%;
-    padding:11px;
-    border-radius:9px;
-    border:1px solid #46524c;
-    background:#18201d;
-    color:#fff;
-    font-size:16px;
-}
-
-#customPanel input[type="range"] {
-    padding:0;
-}
-
-#customPanel input[type="color"] {
-    min-height:42px;
-}
-
-#customPanel .cp-row {
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-}
-
-#customPanel .cp-row>* {
-    flex:1;
-    min-width:130px;
-}
-
-#customPanel button {
-    padding:11px 14px;
-    border:0;
-    border-radius:10px;
-    background:#f2b84b;
-    color:#1c2321;
-    font-weight:700;
-    font-size:15px;
-    cursor:pointer;
-}
-
-#customPanel button.secondary {
-    background:#34413b;
-    color:#ece8dc;
-    border:1px solid #526057;
-}
-
-#weatherWidget {
-    position:fixed;
-    right:22px;
-    bottom:22px;
-    z-index:8;
-    display:none;
-    min-width:190px;
-    max-width:260px;
-    padding:16px 18px;
-    border-radius:18px;
-    background:rgba(25,34,30,.82);
-    border:1px solid rgba(255,255,255,.18);
-    color:#fff;
-    backdrop-filter:blur(14px);
-    box-shadow:0 12px 40px #0006;
-}
-
-#weatherWidget.show {
-    display:block;
-}
-
-#weatherWidget strong {
-    font-size:28px;
-}
-
-#weatherWidget .weather-muted {
-    font-size:12px;
-    color:#c3cec7;
-    margin-top:5px;
-}
-
-#weatherWidget button {
-    float:right;
-    background:none;
-    border:0;
-    color:#fff;
-    font-size:18px;
-    cursor:pointer;
-}
-
-#pages section.custom-page {
-    padding:14vh 5vw 8vh;
-    background:rgba(28,35,33,.94);
-    gap:16px;
-}
-
-.custom-page h2 {
-    margin:0;
-}
-
-.custom-link {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    min-height:100px;
-    padding:18px;
-    border-radius:16px;
-    background:#303b35;
-    border:1px solid #526057;
-    color:#f5eee0;
-    text-decoration:none;
-    font-size:19px;
-    text-align:center;
-}
-
-.custom-page iframe {
-    width:min(900px,100%);
-    aspect-ratio:16/9;
-    border:0;
-    border-radius:14px;
-    background:#000;
-}
-
-#bar.editable {
-    outline:2px dashed #f2b84b;
-    outline-offset:5px;
-    pointer-events:auto;
-}
-
-#bar.editable #time,
-#bar.editable #date {
-    cursor:move;
-}
-
-#bar.editable:after {
-    content:"EDIT MODE — drag the clock/date";
-    display:block;
-    color:#f2b84b;
-    font-size:12px;
-    margin-top:8px;
-}
-
-@media(max-width:600px) {
-    #gearBtn {
-        top:10px;
-        right:10px;
-        width:42px;
-        height:42px;
-    }
-
-    #weatherWidget {
-        right:10px;
-        bottom:10px;
-    }
+#weatherWidget.show{display:block}
+.weather-widget-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.weather-widget-heading strong{font-size:18px}
+#weatherWidget button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:3px 7px}
+.weather-card{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.weather-card:last-child{border-bottom:0}
+.weather-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.weather-card-place{font-weight:700;font-size:17px}
+.weather-card-temp{font-size:27px;font-weight:700}
+.weather-card-desc{font-size:13px;color:#d4ddd7;margin-top:3px}
+.weather-card-error{font-size:13px;color:#ffc1a8;margin-top:4px}
+.weather-muted{font-size:12px;color:#c3cec7;margin-top:8px}
+.weather-remove-place{font-size:15px!important;color:#c3cec7!important}
+#weatherLocations{display:flex;flex-direction:column;gap:5px}
+#weatherPlaceList{display:flex;flex-direction:column;gap:7px}
+.weather-setting-place{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#18201d;border:1px solid #46524c;border-radius:9px}
+.weather-setting-place span{overflow-wrap:anywhere}
+.weather-setting-place button{padding:5px 9px!important}
+#pages section.custom-page{padding:14vh 5vw 8vh;background:rgba(28,35,33,.94);gap:16px}
+.custom-page h2{margin:0}
+.custom-link{display:flex;align-items:center;justify-content:center;min-height:100px;padding:18px;border-radius:16px;background:#303b35;border:1px solid #526057;color:#f5eee0;text-decoration:none;font-size:19px;text-align:center}
+.custom-page iframe{width:min(900px,100%);aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+#bar.editable{outline:2px dashed #f2b84b;outline-offset:5px;pointer-events:auto}
+#bar.editable #time,#bar.editable #date{cursor:move}
+#bar.editable:after{content:"EDIT MODE — drag the clock/date";display:block;color:#f2b84b;font-size:12px;margin-top:8px}
+@media(max-width:600px){
+ #gearBtn{top:10px;right:10px;width:42px;height:42px}
+ #weatherWidget{right:10px;bottom:10px}
 }
 </style>
 
 <button id="gearBtn" type="button" aria-label="Open settings">⚙</button>
 
 <div id="weatherWidget" aria-live="polite">
-    <button id="removeWeather" title="Remove weather widget">×</button>
-    <div id="weatherPlace">Weather</div>
-    <strong id="weatherTemp">--°</strong>
-    <div id="weatherDesc">Tap settings to set up weather</div>
-    <div class="weather-muted">Weather by Open-Meteo</div>
+ <div class="weather-widget-heading">
+  <strong>Weather</strong>
+  <button id="removeWeather" title="Hide weather widget">×</button>
+ </div>
+ <div id="weatherLocations"></div>
+ <div class="weather-muted">Weather by Open-Meteo</div>
 </div>
 
 <div id="customPanel" aria-modal="true" role="dialog">
-    <div class="cp-card">
+ <div class="cp-card">
 
-        <div class="cp-row" style="align-items:center">
-            <div>
-                <h2>Family Frame settings</h2>
-                <p>Personalise your frame and add pages.</p>
-            </div>
-            <button class="secondary" id="closeCustom">Done</button>
-        </div>
+  <div class="cp-row" style="align-items:center">
+   <div>
+    <h2>Family Frame settings</h2>
+    <p>Personalise your frame and add pages.</p>
+   </div>
+   <button class="secondary" id="closeCustom">Done</button>
+  </div>
 
-        <hr style="border-color:#46524c;width:100%">
+  <hr style="border-color:#46524c;width:100%">
 
-        <h2>Photos</h2>
-        <div class="cp-row">
-            <button id="cpAddPhotos">Add photos</button>
-            <button class="secondary" id="cpPhotoSettings">Speed &amp; manage photos</button>
-        </div>
+  <h2>Photos</h2>
+  <div class="cp-row">
+   <button id="cpAddPhotos">Add photos</button>
+   <button class="secondary" id="cpPhotoSettings">Speed &amp; manage photos</button>
+  </div>
 
-        <hr style="border-color:#46524c;width:100%">
+  <hr style="border-color:#46524c;width:100%">
 
-        <div class="cp-row">
-            <button id="editLayout">Enable edit mode</button>
-            <button class="secondary" id="resetLayout">Reset clock position</button>
-        </div>
+  <div class="cp-row">
+   <button id="editLayout">Enable edit mode</button>
+   <button class="secondary" id="resetLayout">Reset clock position</button>
+  </div>
 
-        <div class="cp-row">
-            <div>
-                <label for="clockSize">Clock size</label>
-                <input id="clockSize" type="range" min="32" max="150" value="104">
-            </div>
-            <div>
-                <label for="dateSize">Date size</label>
-                <input id="dateSize" type="range" min="12" max="48" value="32">
-            </div>
-        </div>
+  <div class="cp-row">
+   <div>
+    <label for="clockSize">Clock size</label>
+    <input id="clockSize" type="range" min="32" max="150" value="104">
+   </div>
+   <div>
+    <label for="dateSize">Date size</label>
+    <input id="dateSize" type="range" min="12" max="48" value="32">
+   </div>
+  </div>
 
-        <div class="cp-row">
-            <div>
-                <label for="clockColor">Clock colour</label>
-                <input id="clockColor" type="color" value="#ece8dc">
-            </div>
-            <div>
-                <label for="dateColor">Date colour</label>
-                <input id="dateColor" type="color" value="#f4f0e6">
-            </div>
-        </div>
+  <div class="cp-row">
+   <div>
+    <label for="clockColor">Clock colour</label>
+    <input id="clockColor" type="color" value="#ece8dc">
+   </div>
+   <div>
+    <label for="dateColor">Date colour</label>
+    <input id="dateColor" type="color" value="#f4f0e6">
+   </div>
+  </div>
 
-        <hr style="border-color:#46524c;width:100%">
+  <hr style="border-color:#46524c;width:100%">
 
-        <h2>Widgets</h2>
-        <p>Add a weather tile using your browser's location permission.</p>
-        <button id="addWeather">Add weather widget</button>
+  <h2>Weather</h2>
+  <p>Enter a suburb, town or city. You do not need to share your device location.</p>
 
-        <hr style="border-color:#46524c;width:100%">
+  <div>
+   <label for="weatherLocationInput">Location name</label>
+   <input id="weatherLocationInput" type="text" placeholder="e.g. Wollert">
+  </div>
 
-        <h2>Add a page or shortcut</h2>
-        <p>New pages appear when you swipe left.</p>
+  <div class="cp-row">
+   <button id="addWeatherLocation">Add location</button>
+   <button class="secondary" id="refreshWeather">Refresh weather</button>
+  </div>
 
-        <div>
-            <label for="newPageTitle">Page name</label>
-            <input id="newPageTitle" placeholder="e.g. YouTube, Recipes, Google">
-        </div>
+  <div>
+   <label>Your saved weather locations</label>
+   <div id="weatherPlaceList"></div>
+  </div>
 
-        <div>
-            <label for="newPageUrl">Website address</label>
-            <input id="newPageUrl" placeholder="https://www.example.com">
-        </div>
+  <button id="addWeather">Show weather widget</button>
 
-        <div class="cp-row">
-            <button id="addPage">Add page</button>
-            <button class="secondary" id="addYoutube">Add YouTube player</button>
-        </div>
+  <hr style="border-color:#46524c;width:100%">
 
-        <div id="customPageList"></div>
+  <h2>Add a page or shortcut</h2>
+  <p>New pages appear when you swipe left.</p>
 
-        <p style="font-size:12px">
-            YouTube Music, Spotify and Apple Music can be added as shortcuts.
-            Playback and sign-in are controlled by those services.
-        </p>
-    </div>
+  <div>
+   <label for="newPageTitle">Page name</label>
+   <input id="newPageTitle" placeholder="e.g. YouTube, Recipes, Google">
+  </div>
+
+  <div>
+   <label for="newPageUrl">Website address</label>
+   <input id="newPageUrl" placeholder="https://www.example.com">
+  </div>
+
+  <div class="cp-row">
+   <button id="addPage">Add page</button>
+   <button class="secondary" id="addYoutube">Add YouTube player</button>
+  </div>
+
+  <div id="customPageList"></div>
+
+  <p style="font-size:12px">
+   YouTube Music, Spotify and Apple Music can be added as shortcuts.
+   Playback and sign-in are controlled by those services.
+  </p>
+ </div>
 </div>
 
 <script>
-(function() {
-    const el = id => document.getElementById(id);
-
-    const get = (key, fallback) => {
-        try {
-            return JSON.parse(localStorage.getItem(key)) ?? fallback;
-        } catch(e) {
-            return fallback;
-        }
-    };
-
-    const put = (key, value) => {
-        localStorage.setItem(key, JSON.stringify(value));
-    };
-
-    const gear = el('gearBtn');
-    const panel = el('customPanel');
-    const bar = el('bar');
-    const weather = el('weatherWidget');
-
-    let editMode = false;
-    let dragTarget = null;
-
-    let pages = get('ff_custom_pages', []);
-    let prefs = get('ff_layout_prefs', {
-        clockSize:104,
-        dateSize:32,
-        clockColor:'#ece8dc',
-        dateColor:'#f4f0e6',
-        clockX:0,
-        clockY:0,
-        dateX:0,
-        dateY:0
-    });
-
-    function savePrefs() {
-        put('ff_layout_prefs', prefs);
-    }
-
-    function applyPrefs() {
-        el('time').style.fontSize = prefs.clockSize + 'px';
-        el('date').style.fontSize = prefs.dateSize + 'px';
-
-        el('time').style.color = prefs.clockColor;
-        el('date').style.color = prefs.dateColor;
-
-        el('time').style.transform =
-            `translate(${prefs.clockX}px,${prefs.clockY}px)`;
-
-        el('date').style.transform =
-            `translate(${prefs.dateX}px,${prefs.dateY}px)`;
-
-        el('clockSize').value = prefs.clockSize;
-        el('dateSize').value = prefs.dateSize;
-        el('clockColor').value = prefs.clockColor;
-        el('dateColor').value = prefs.dateColor;
-    }
-
-    applyPrefs();
-
-    // Show settings icon when the screen is active.
-    const observer = new MutationObserver(() => {
-        gear.classList.toggle(
-            'show',
-            el('ui').classList.contains('on')
-        );
-    });
-
-    observer.observe(el('ui'), {
-        attributes:true,
-        attributeFilter:['class']
-    });
-
-    gear.onclick = e => {
-        e.stopPropagation();
-        panel.classList.add('open');
-        renderPageList();
-    };
-
-    el('closeCustom').onclick = () => {
-        panel.classList.remove('open');
-    };
-
-    panel.onclick = e => {
-        if (e.target === panel) {
-            panel.classList.remove('open');
-        }
-    };
-
-    // Edit mode.
-    el('editLayout').onclick = () => {
-        editMode = !editMode;
-        bar.classList.toggle('editable', editMode);
-
-        el('editLayout').textContent =
-            editMode ? 'Finish editing' : 'Enable edit mode';
-
-        toast(
-            editMode
-                ? 'Drag the clock or date to move it.'
-                : 'Layout saved'
-        );
-    };
-
-    // Resize clock and date.
-    ['clockSize','dateSize'].forEach(id => {
-        el(id).oninput = e => {
-            prefs[id] = Number(e.target.value);
-            applyPrefs();
-            savePrefs();
-        };
-    });
-
-    // Change colours.
-    ['clockColor','dateColor'].forEach(id => {
-        el(id).oninput = e => {
-            prefs[id] = e.target.value;
-            applyPrefs();
-            savePrefs();
-        };
-    });
-
-    // Reset positions.
-    el('resetLayout').onclick = () => {
-        prefs.clockX = 0;
-        prefs.clockY = 0;
-        prefs.dateX = 0;
-        prefs.dateY = 0;
-
-        applyPrefs();
-        savePrefs();
-    };
-
-    // Move clock and date separately.
-    function makeMovable(element, key) {
-        element.style.touchAction = 'none';
-
-        element.addEventListener('pointerdown', e => {
-            if (!editMode || panel.classList.contains('open')) return;
-
-            dragTarget = {
-                element,
-                key,
-                startX:e.clientX,
-                startY:e.clientY,
-                baseX:Number(prefs[key + 'X'] || 0),
-                baseY:Number(prefs[key + 'Y'] || 0)
-            };
-
-            element.setPointerCapture(e.pointerId);
-            e.preventDefault();
-            e.stopPropagation();
-        });
-
-        element.addEventListener('pointermove', e => {
-            if (!dragTarget || dragTarget.element !== element || !editMode) return;
-
-            const x = dragTarget.baseX + e.clientX - dragTarget.startX;
-            const y = dragTarget.baseY + e.clientY - dragTarget.startY;
-
-            prefs[key + 'X'] = x;
-            prefs[key + 'Y'] = y;
-
-            element.style.transform = `translate(${x}px,${y}px)`;
-            savePrefs();
-        });
-
-        const stop = () => {
-            if (dragTarget && dragTarget.element === element) {
-                dragTarget = null;
-            }
-        };
-
-        element.addEventListener('pointerup', stop);
-        element.addEventListener('pointercancel', stop);
-    }
-
-    makeMovable(el('time'), 'clock');
-    makeMovable(el('date'), 'date');
-
-    // Weather widget.
-    function weatherCode(code) {
-        if (code === 0) return 'Clear sky';
-        if ([1,2,3].includes(code)) return 'Partly cloudy';
-        if ([45,48].includes(code)) return 'Fog';
-        if ([51,53,55,56,57].includes(code)) return 'Drizzle';
-        if ([61,63,65,66,67,80,81,82].includes(code)) return 'Rain';
-        if ([71,73,75,77,85,86].includes(code)) return 'Snow';
-        if ([95,96,99].includes(code)) return 'Thunderstorm';
-        return 'Current conditions';
-    }
-
-    function loadWeather() {
-        el('weatherDesc').textContent = 'Getting your location…';
-
-        if (!navigator.geolocation) {
-            el('weatherDesc').textContent =
-                'Location is unavailable in this browser.';
-            return;
-        }
-
-        navigator.geolocation.getCurrentPosition(async pos => {
-            try {
-                const lat = pos.coords.latitude;
-                const lon = pos.coords.longitude;
-
-                const url =
-                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=celsius`;
-
-                const response = await fetch(url);
-
-                if (!response.ok) {
-                    throw new Error('Weather request failed');
-                }
-
-                const data = await response.json();
-
-                el('weatherTemp').textContent =
-                    Math.round(data.current.temperature_2m) + '°C';
-
-                el('weatherDesc').textContent =
-                    weatherCode(data.current.weather_code);
-
-                el('weatherPlace').textContent = 'Your local weather';
-
-            } catch(e) {
-                el('weatherDesc').textContent =
-                    'Weather could not be loaded.';
-            }
-        }, () => {
-            el('weatherDesc').textContent =
-                'Location permission was not granted.';
-        });
-    }
-
-    el('addWeather').onclick = () => {
-        weather.classList.add('show');
-        loadWeather();
-        put('ff_weather_enabled', true);
-    };
-
-    el('removeWeather').onclick = () => {
-        weather.classList.remove('show');
-        put('ff_weather_enabled', false);
-    };
-
-    if (get('ff_weather_enabled', false)) {
-        weather.classList.add('show');
-        loadWeather();
-    }
-
-    // Add website pages.
-    function addPage(title, url, kind = 'link') {
-        try {
-            const address = new URL(url);
-
-            if (!['https:','http:'].includes(address.protocol)) {
-                throw new Error();
-            }
-
-            url = address.href;
-        } catch(e) {
-            toast('Enter a valid website address starting with https://');
-            return;
-        }
-
-        const page = {
-            id:'pg_' + Date.now(),
-            title:title.trim() || 'Website',
-            url,
-            kind
-        };
-
-        pages.push(page);
-        put('ff_custom_pages', pages);
-        renderCustomPages();
-        renderPageList();
-
-        toast('Page added. Swipe left to find it.');
-    }
-
-    function renderCustomPages() {
-        document.querySelectorAll('.custom-page').forEach(p => p.remove());
-
-        pages.forEach(p => {
-            const section = document.createElement('section');
-            section.className = 'custom-page';
-
-            const heading = document.createElement('h2');
-            heading.textContent = p.title;
-            section.appendChild(heading);
-
-            if (p.kind === 'youtube' && p.embed) {
-                const frame = document.createElement('iframe');
-                frame.src = p.embed;
-                frame.title = p.title;
-                frame.allow =
-                    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-                frame.allowFullscreen = true;
-                section.appendChild(frame);
-            }
-
-            const link = document.createElement('a');
-            link.className = 'custom-link';
-            link.href = p.url;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = 'Open ' + p.title + ' ↗';
-
-            section.appendChild(link);
-            el('pages').appendChild(section);
-        });
-    }
-
-    function renderPageList() {
-        const list = el('customPageList');
-        list.innerHTML = '';
-
-        if (!pages.length) {
-            list.textContent = 'No extra pages yet.';
-            return;
-        }
-
-        pages.forEach(p => {
-            const row = document.createElement('div');
-            row.style.cssText =
-                'display:flex;align-items:center;gap:8px;margin-top:7px';
-
-            const name = document.createElement('span');
-            name.textContent = p.title;
-            name.style.flex = '1';
-
-            const remove = document.createElement('button');
-            remove.className = 'secondary';
-            remove.textContent = 'Remove';
-
-            remove.onclick = () => {
-                pages = pages.filter(x => x.id !== p.id);
-                put('ff_custom_pages', pages);
-                renderCustomPages();
-                renderPageList();
-            };
-
-            row.append(name, remove);
-            list.appendChild(row);
-        });
-    }
-
-    el('addPage').onclick = () => {
-        addPage(
-            el('newPageTitle').value,
-            el('newPageUrl').value
-        );
-    };
-
-    el('addYoutube').onclick = () => {
-        const raw = el('newPageUrl').value.trim();
-
-        const match = raw.match(
-            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/
-        );
-
-        if (!match) {
-            toast('Paste a YouTube video link first.');
-            return;
-        }
-
-        const videoId = match[1];
-        const title =
-            el('newPageTitle').value.trim() || 'YouTube video';
-
-        addPage(
-            title,
-            'https://www.youtube.com/watch?v=' + videoId,
-            'youtube'
-        );
-
-        const p = pages[pages.length - 1];
-
-        if (p && p.kind === 'youtube') {
-            p.embed =
-                'https://www.youtube-nocookie.com/embed/' + videoId;
-
-            put('ff_custom_pages', pages);
-            renderCustomPages();
-        }
-    };
-
-    // Connect existing photo controls.
-    el('cpAddPhotos').onclick = openAdd;
-
-    el('cpPhotoSettings').onclick = () => {
-        panel.classList.remove('open');
-        renderSet();
-        open('#setSheet');
-    };
-
+(function(){
+ const el=id=>document.getElementById(id);
+
+ const get=(key,fallback)=>{
+  try{return JSON.parse(localStorage.getItem(key))??fallback}
+  catch(e){return fallback}
+ };
+
+ const put=(key,value)=>{
+  localStorage.setItem(key,JSON.stringify(value));
+ };
+
+ const gear=el('gearBtn');
+ const panel=el('customPanel');
+ const bar=el('bar');
+ const weather=el('weatherWidget');
+
+ let editMode=false;
+ let dragTarget=null;
+
+ let pages=get('ff_custom_pages',[]);
+ let prefs=get('ff_layout_prefs',{
+  clockSize:104,
+  dateSize:32,
+  clockColor:'#ece8dc',
+  dateColor:'#f4f0e6',
+  clockX:0,
+  clockY:0,
+  dateX:0,
+  dateY:0
+ });
+
+ /* ---------- Clock customisation ---------- */
+ function savePrefs(){put('ff_layout_prefs',prefs)}
+
+ function applyPrefs(){
+  el('time').style.fontSize=prefs.clockSize+'px';
+  el('date').style.fontSize=prefs.dateSize+'px';
+  el('time').style.color=prefs.clockColor;
+  el('date').style.color=prefs.dateColor;
+
+  el('time').style.transform=`translate(${prefs.clockX}px,${prefs.clockY}px)`;
+  el('date').style.transform=`translate(${prefs.dateX}px,${prefs.dateY}px)`;
+
+  el('clockSize').value=prefs.clockSize;
+  el('dateSize').value=prefs.dateSize;
+  el('clockColor').value=prefs.clockColor;
+  el('dateColor').value=prefs.dateColor;
+ }
+
+ applyPrefs();
+
+ const observer=new MutationObserver(()=>{
+  gear.classList.toggle('show',el('ui').classList.contains('on'));
+ });
+
+ observer.observe(el('ui'),{attributes:true,attributeFilter:['class']});
+
+ gear.onclick=e=>{
+  e.stopPropagation();
+  panel.classList.add('open');
+  renderPageList();
+  renderWeatherPlaceList();
+ };
+
+ el('closeCustom').onclick=()=>panel.classList.remove('open');
+
+ panel.onclick=e=>{
+  if(e.target===panel)panel.classList.remove('open');
+ };
+
+ el('editLayout').onclick=()=>{
+  editMode=!editMode;
+  bar.classList.toggle('editable',editMode);
+  el('editLayout').textContent=editMode?'Finish editing':'Enable edit mode';
+  toast(editMode?'Drag the clock or date to move it.':'Layout saved');
+ };
+
+ ['clockSize','dateSize'].forEach(id=>{
+  el(id).oninput=e=>{
+   prefs[id]=Number(e.target.value);
+   applyPrefs();
+   savePrefs();
+  };
+ });
+
+ ['clockColor','dateColor'].forEach(id=>{
+  el(id).oninput=e=>{
+   prefs[id]=e.target.value;
+   applyPrefs();
+   savePrefs();
+  };
+ });
+
+ el('resetLayout').onclick=()=>{
+  prefs.clockX=0;
+  prefs.clockY=0;
+  prefs.dateX=0;
+  prefs.dateY=0;
+  applyPrefs();
+  savePrefs();
+ };
+
+ function makeMovable(element,key){
+  element.style.touchAction='none';
+
+  element.addEventListener('pointerdown',e=>{
+   if(!editMode||panel.classList.contains('open'))return;
+
+   dragTarget={
+    element,
+    key,
+    startX:e.clientX,
+    startY:e.clientY,
+    baseX:Number(prefs[key+'X']||0),
+    baseY:Number(prefs[key+'Y']||0)
+   };
+
+   element.setPointerCapture(e.pointerId);
+   e.preventDefault();
+   e.stopPropagation();
+  });
+
+  element.addEventListener('pointermove',e=>{
+   if(!dragTarget||dragTarget.element!==element||!editMode)return;
+
+   const x=dragTarget.baseX+e.clientX-dragTarget.startX;
+   const y=dragTarget.baseY+e.clientY-dragTarget.startY;
+
+   prefs[key+'X']=x;
+   prefs[key+'Y']=y;
+
+   element.style.transform=`translate(${x}px,${y}px)`;
+   savePrefs();
+  });
+
+  const stop=()=>{
+   if(dragTarget&&dragTarget.element===element)dragTarget=null;
+  };
+
+  element.addEventListener('pointerup',stop);
+  element.addEventListener('pointercancel',stop);
+ }
+
+ makeMovable(el('time'),'clock');
+ makeMovable(el('date'),'date');
+
+ /* ---------- Weather: manually entered locations ---------- */
+
+ // Wollert is the default location on a new installation.
+ let weatherPlaces=get('ff_weather_places',['Wollert']);
+
+ if(!Array.isArray(weatherPlaces))weatherPlaces=['Wollert'];
+
+ let weatherEnabled=get('ff_weather_enabled',false);
+
+ function weatherCode(code){
+  if(code===0)return 'Clear sky';
+  if([1,2,3].includes(code))return 'Partly cloudy';
+  if([45,48].includes(code))return 'Fog';
+  if([51,53,55,56,57].includes(code))return 'Drizzle';
+  if([61,63,65,66,67,80,81,82].includes(code))return 'Rain';
+  if([71,73,75,77,85,86].includes(code))return 'Snow';
+  if([95,96,99].includes(code))return 'Thunderstorm';
+  return 'Current conditions';
+ }
+
+ function saveWeatherPlaces(){
+  put('ff_weather_places',weatherPlaces);
+ }
+
+ function renderWeatherPlaceList(){
+  const list=el('weatherPlaceList');
+  list.innerHTML='';
+
+  if(!weatherPlaces.length){
+   list.textContent='No locations added yet.';
+   return;
+  }
+
+  weatherPlaces.forEach((place,index)=>{
+   const row=document.createElement('div');
+   row.className='weather-setting-place';
+
+   const name=document.createElement('span');
+   name.textContent=place;
+
+   const remove=document.createElement('button');
+   remove.className='secondary';
+   remove.type='button';
+   remove.textContent='Remove';
+
+   remove.onclick=()=>{
+    weatherPlaces.splice(index,1);
+    saveWeatherPlaces();
+    renderWeatherPlaceList();
+    renderWeather();
+   };
+
+   row.append(name,remove);
+   list.appendChild(row);
+  });
+ }
+
+ async function findCoordinates(place){
+  const url='https://geocoding-api.open-meteo.com/v1/search?name='+
+   encodeURIComponent(place)+
+   '&count=10&language=en&format=json';
+
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('Location search failed');
+
+  const data=await response.json();
+  if(!data.results||!data.results.length)throw new Error('Location not found');
+
+  // Prefer an Australian result when one is available.
+  const australian=data.results.find(x=>x.country_code==='AU');
+  return australian||data.results[0];
+ }
+
+ async function getWeather(place){
+  const location=await findCoordinates(place);
+
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+
+   encodeURIComponent(location.latitude)+
+   '&longitude='+
+   encodeURIComponent(location.longitude)+
+   '&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m&temperature_unit=celsius&timezone=auto';
+
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('Weather request failed');
+
+  const data=await response.json();
+
+  return{
+   name:location.name,
+   region:location.admin1||location.country||'',
+   temperature:Math.round(data.current.temperature_2m),
+   feelsLike:Math.round(data.current.apparent_temperature),
+   humidity:data.current.relative_humidity_2m,
+   description:weatherCode(data.current.weather_code)
+  };
+ }
+
+ async function renderWeather(){
+  const container=el('weatherLocations');
+  container.innerHTML='';
+
+  if(!weatherPlaces.length){
+   container.textContent='Add a location in settings to see the weather.';
+   return;
+  }
+
+  weatherPlaces.forEach((place,index)=>{
+   const card=document.createElement('div');
+   card.className='weather-card';
+
+   const top=document.createElement('div');
+   top.className='weather-card-top';
+
+   const name=document.createElement('div');
+   name.className='weather-card-place';
+   name.textContent=place;
+
+   const temperature=document.createElement('div');
+   temperature.className='weather-card-temp';
+   temperature.textContent='--°';
+
+   top.append(name,temperature);
+
+   const description=document.createElement('div');
+   description.className='weather-card-desc';
+   description.textContent='Loading weather…';
+
+   card.append(top,description);
+   container.appendChild(card);
+
+   getWeather(place).then(result=>{
+    name.textContent=result.name+(result.region?', '+result.region:'');
+    temperature.textContent=result.temperature+'°C';
+    description.textContent=result.description+
+     ' · Feels like '+result.feelsLike+'°C'+
+     ' · Humidity '+result.humidity+'%';
+   }).catch(()=>{
+    description.className='weather-card-error';
+    description.textContent='Could not find weather for this location. Check the spelling or try adding the suburb and state.';
+   });
+  });
+ }
+
+ el('addWeatherLocation').onclick=()=>{
+  const input=el('weatherLocationInput');
+  const place=input.value.trim();
+
+  if(!place){
+   toast('Enter a location first.');
+   input.focus();
+   return;
+  }
+
+  if(weatherPlaces.some(x=>x.toLowerCase()===place.toLowerCase())){
+   toast('That location has already been added.');
+   return;
+  }
+
+  weatherPlaces.push(place);
+  saveWeatherPlaces();
+  input.value='';
+  renderWeatherPlaceList();
+  renderWeather();
+
+  toast('Location added.');
+ };
+
+ el('weatherLocationInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+   e.preventDefault();
+   el('addWeatherLocation').click();
+  }
+ });
+
+ el('refreshWeather').onclick=()=>{
+  renderWeather();
+  toast('Refreshing weather…');
+ };
+
+ el('addWeather').onclick=()=>{
+  weatherEnabled=true;
+  put('ff_weather_enabled',true);
+  weather.classList.add('show');
+  renderWeather();
+  toast('Weather widget enabled.');
+ };
+
+ el('removeWeather').onclick=()=>{
+  weatherEnabled=false;
+  put('ff_weather_enabled',false);
+  weather.classList.remove('show');
+ };
+
+ if(weatherEnabled){
+  weather.classList.add('show');
+  renderWeather();
+ }
+
+ renderWeatherPlaceList();
+
+ /* ---------- Website pages ---------- */
+ function addPage(title,url,kind='link'){
+  try{
+   const address=new URL(url);
+   if(!['https:','http:'].includes(address.protocol))throw new Error();
+   url=address.href;
+  }catch(e){
+   toast('Enter a valid website address starting with https://');
+   return;
+  }
+
+  const page={
+   id:'pg_'+Date.now(),
+   title:title.trim()||'Website',
+   url,
+   kind
+  };
+
+  pages.push(page);
+  put('ff_custom_pages',pages);
+  renderCustomPages();
+  renderPageList();
+  toast('Page added. Swipe left to find it.');
+ }
+
+ function renderCustomPages(){
+  document.querySelectorAll('.custom-page').forEach(p=>p.remove());
+
+  pages.forEach(p=>{
+   const section=document.createElement('section');
+   section.className='custom-page';
+
+   const heading=document.createElement('h2');
+   heading.textContent=p.title;
+   section.appendChild(heading);
+
+   if(p.kind==='youtube'&&p.embed){
+    const frame=document.createElement('iframe');
+    frame.src=p.embed;
+    frame.title=p.title;
+    frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    frame.allowFullscreen=true;
+    section.appendChild(frame);
+   }
+
+   const link=document.createElement('a');
+   link.className='custom-link';
+   link.href=p.url;
+   link.target='_blank';
+   link.rel='noopener noreferrer';
+   link.textContent='Open '+p.title+' ↗';
+
+   section.appendChild(link);
+   el('pages').appendChild(section);
+  });
+ }
+
+ function renderPageList(){
+  const list=el('customPageList');
+  list.innerHTML='';
+
+  if(!pages.length){
+   list.textContent='No extra pages yet.';
+   return;
+  }
+
+  pages.forEach(p=>{
+   const row=document.createElement('div');
+   row.style.cssText='display:flex;align-items:center;gap:8px;margin-top:7px';
+
+   const name=document.createElement('span');
+   name.textContent=p.title;
+   name.style.flex='1';
+
+   const remove=document.createElement('button');
+   remove.className='secondary';
+   remove.textContent='Remove';
+
+   remove.onclick=()=>{
+    pages=pages.filter(x=>x.id!==p.id);
+    put('ff_custom_pages',pages);
     renderCustomPages();
     renderPageList();
+   };
+
+   row.append(name,remove);
+   list.appendChild(row);
+  });
+ }
+
+ el('addPage').onclick=()=>{
+  addPage(el('newPageTitle').value,el('newPageUrl').value);
+ };
+
+ el('addYoutube').onclick=()=>{
+  const raw=el('newPageUrl').value.trim();
+  const match=raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
+
+  if(!match){
+   toast('Paste a YouTube video link first.');
+   return;
+  }
+
+  const videoId=match[1];
+  const title=el('newPageTitle').value.trim()||'YouTube video';
+
+  addPage(title,'https://www.youtube.com/watch?v='+videoId,'youtube');
+
+  const p=pages[pages.length-1];
+
+  if(p&&p.kind==='youtube'){
+   p.embed='https://www.youtube-nocookie.com/embed/'+videoId;
+   put('ff_custom_pages',pages);
+   renderCustomPages();
+  }
+ };
+
+ /* ---------- Existing photo controls ---------- */
+ el('cpAddPhotos').onclick=openAdd;
+
+ el('cpPhotoSettings').onclick=()=>{
+  panel.classList.remove('open');
+  renderSet();
+  open('#setSheet');
+ };
+
+ renderCustomPages();
+ renderPageList();
 })();
 </script>
 
