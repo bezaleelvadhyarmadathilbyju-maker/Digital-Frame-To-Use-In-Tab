@@ -228,4 +228,100 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  if(!await wake()&&'wakeLock' in navigator)open('#awSheet');
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-</script></body></html>
+
+ </script>
+
+<!-- PRIVATE ACCESS SCREEN -->
+<style>
+#privateGate {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #101815;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+}
+
+#privateGate .gate-card {
+    width: 90%;
+    max-width: 400px;
+    padding: 40px 30px;
+    background: #252d2a;
+    border: 1px solid #3a4541;
+    border-radius: 20px;
+    text-align: center;
+    color: #ece8dc;
+}
+
+#privateGate input {
+    margin: 20px 0 12px;
+}
+
+#privateGate button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #f2b84b;
+    color: #1c2321;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#gateError {
+    color: #ff8585;
+    margin-top: 15px;
+    font-size: 14px;
+}
+</style>
+
+<div id="privateGate">
+    <div class="gate-card">
+        <div style="font-size:45px">🔐</div>
+        <h1>PRIVATE ACCESS</h1>
+        <p>Enter your access code to continue.</p>
+
+        <input
+            type="password"
+            id="gateCode"
+            placeholder="Enter access code"
+            autocomplete="off"
+        >
+
+        <button onclick="unlockPrivateSite()">
+            UNLOCK WEBSITE
+        </button>
+
+        <div id="gateError"></div>
+    </div>
+</div>
+
+<script>
+const PRIVATE_CODE = "F4MI7YFRAM3#2876";
+
+function unlockPrivateSite() {
+    const entered =
+        document.getElementById("gateCode").value;
+
+    if (entered === PRIVATE_CODE) {
+        document.getElementById("privateGate").remove();
+    } else {
+        document.getElementById("gateError").textContent =
+            "Incorrect access code. Try again.";
+    }
+}
+
+document.getElementById("gateCode").addEventListener(
+    "keydown",
+    function(event) {
+        if (event.key === "Enter") {
+            unlockPrivateSite();
+        }
+    }
+);
+</script>
+
+</body>
+</html>
