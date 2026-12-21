@@ -14,8 +14,6 @@
 :root{--bg:#1c2321;--panel:#252d2a;--line:#3a4541;--ink:#ece8dc;--mute:#9aa59f;--gold:#f2b84b;--sage:#8fb8a0;--serif:'Fraunces',Georgia,serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
-
-/* Photo stage */
 #stage{position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#2c3a36,#141a18)}
 .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease;background:#000}
 .slide.on{opacity:1}
@@ -26,13 +24,9 @@ html,body{height:100%;background:#000;color:var(--ink);font-family:var(--sans);o
 .kb img{flex:1;min-width:0;height:100%;object-fit:cover}
 .kb.sp img{flex:none;width:auto;max-width:100%;margin:0 auto;object-fit:contain}
 #empty{position:fixed;inset:0;display:none;align-items:flex-end;justify-content:center;padding-bottom:14vh;color:var(--mute);font-size:clamp(18px,2.4vw,30px)}
-
-/* Clock bar */
 #bar{position:fixed;top:0;left:0;right:0;z-index:6;padding:2.5vh 2vw 9vh;text-align:center;pointer-events:none;background:linear-gradient(rgba(0,0,0,.6),transparent);text-shadow:0 2px 14px rgba(0,0,0,.65)}
 #time{font-family:var(--serif);font-weight:700;font-size:clamp(44px,7.5vw,104px);line-height:1}
 #date{font-size:clamp(16px,2.4vw,32px);margin-top:.5vh;color:#f4f0e6}
-
-/* Touch layer */
 #ui{position:fixed;inset:0;z-index:4;opacity:0;pointer-events:none;transition:opacity .45s}
 #ui.on{opacity:1}
 #ui.live{pointer-events:auto}
@@ -78,8 +72,9 @@ input,select{font:inherit;font-size:22px;padding:1.4vh 1.2vw;border-radius:10px;
 .th img{width:100%;height:100%;object-fit:cover;border-radius:8px}
 .th button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff}
 #toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);z-index:30;background:var(--panel);padding:1.2vh 2vw;border-radius:99px;font-size:20px;display:none}
-#dim{position:fixed;inset:0;z-index:40;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
-#dim.on{opacity:.65}
+#dim {
+    display: none !important;
+}
 @media (prefers-reduced-motion:reduce){.slide.on .kb{animation:none}.slide{transition-duration:.5s}}
 </style>
 </head>
@@ -190,7 +185,7 @@ input,select{font:inherit;font-size:22px;padding:1.4vh 1.2vw;border-radius:10px;
 
 <script>
 const $=s=>document.querySelector(s),DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -206,7 +201,6 @@ const toast=m=>{
  t._t=setTimeout(()=>t.style.display='none',2500);
 };
 
-/* ---------- Photo storage ---------- */
 const db=new Promise((res,rej)=>{
  const r=indexedDB.open('frame',1);
  r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});
@@ -258,7 +252,6 @@ function afterPhotos(){
  renderSet();
 }
 
-/* ---------- Slideshow ---------- */
 function build(){
  const a=[...photos].sort(()=>Math.random()-.5);
  const ps=a.filter(p=>p.h>p.w);
@@ -310,18 +303,15 @@ function loop(){
  },secs*1000);
 }
 
-/* ---------- Clock ---------- */
 function tick(){
  const n=new Date(),h=n.getHours(),m=String(n.getMinutes()).padStart(2,'0');
  $('#time').textContent=(h%12||12)+':'+m+' '+(h<12?'am':'pm');
  $('#date').textContent=n.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
- $('#dim').classList.toggle('on',h>=22||h<6);
  const hm=String(h).padStart(2,'0')+':'+m;
  const nx=dayEvents(n.getDay()).find(e=>e.time>=hm);
  $('#chip').textContent=nx?'Next: '+nx.title+' at '+fmt(nx.time):'';
 }
 
-/* ---------- Schedule ---------- */
 const dayEvents=d=>events.filter(e=>e.day==='all'||+e.day===d).sort((a,b)=>a.time.localeCompare(b.time));
 
 function renderWeek(){
@@ -375,7 +365,6 @@ $('#clear').onclick=()=>{
  renderTodos();
 };
 
-/* ---------- Sheets and settings ---------- */
 $('#evDay').innerHTML='<option value="all">Every day</option>'+[1,2,3,4,5,6,0].map(d=>`<option value="${d}">Every ${DAYS[d]}</option>`).join('');
 
 const open=id=>$(id).classList.add('open');
@@ -429,7 +418,6 @@ $('#tdForm').onsubmit=e=>{
  renderTodos();
 };
 
-/* ---------- Add photos: tablet or phone QR ---------- */
 let peer=null,got=0;
 
 function stopPhone(){
@@ -521,7 +509,6 @@ $('#grid').onclick=async e=>{
  afterPhotos();
 };
 
-/* ---------- Touch and idle ---------- */
 function setActive(a){
  active=a;
  $('#ui').classList.toggle('on',a);
@@ -573,7 +560,6 @@ $('#pages').addEventListener('scroll',()=>{
  $('#bar').style.opacity=Math.max(0,1-(p.scrollLeft/p.clientWidth)*2);
 },{passive:true});
 
-/* ---------- Keep awake ---------- */
 let lock=null;
 
 async function wake(){
@@ -596,7 +582,6 @@ document.addEventListener('visibilitychange',()=>{
  if(document.visibilityState==='visible')wake();
 });
 
-/* ---------- Start ---------- */
 (async()=>{
  try{
   photos=(await tx('readonly',s=>s.getAll())||[])
@@ -663,7 +648,6 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
 </script>
 
 <style>
-/* FAMILY FRAME CUSTOMISATION */
 #gearBtn{position:fixed;top:18px;right:18px;z-index:500;display:none;width:48px;height:48px;border:1px solid rgba(255,255,255,.28);border-radius:50%;background:rgba(25,32,29,.78);color:#f2b84b;font-size:25px;cursor:pointer;backdrop-filter:blur(12px)}
 #gearBtn.show{display:block}
 #customPanel{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(10px);font-family:system-ui,sans-serif}
@@ -680,38 +664,111 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
 #customPanel button{padding:11px 14px;border:0;border-radius:10px;background:#f2b84b;color:#1c2321;font-weight:700;font-size:15px;cursor:pointer}
 #customPanel button.secondary{background:#34413b;color:#ece8dc;border:1px solid #526057}
 
-/* Weather widget */
+/* Compact weather tile */
 #weatherWidget{
  position:fixed;
  right:22px;
  bottom:22px;
  z-index:8;
  display:none;
- width:min(340px,calc(100vw - 24px));
- max-height:55vh;
- overflow-y:auto;
- padding:16px;
- border-radius:18px;
- background:rgba(25,34,30,.88);
- border:1px solid rgba(255,255,255,.18);
- color:#fff;
- backdrop-filter:blur(14px);
- box-shadow:0 12px 40px #0006;
 }
 #weatherWidget.show{display:block}
-.weather-widget-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.weather-widget-heading strong{font-size:18px}
-#weatherWidget button{background:none;border:0;color:#fff;font-size:20px;cursor:pointer;padding:3px 7px}
-.weather-card{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.14)}
-.weather-card:last-child{border-bottom:0}
-.weather-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.weather-card-place{font-weight:700;font-size:17px}
-.weather-card-temp{font-size:27px;font-weight:700}
-.weather-card-desc{font-size:13px;color:#d4ddd7;margin-top:3px}
-.weather-card-error{font-size:13px;color:#ffc1a8;margin-top:4px}
-.weather-muted{font-size:12px;color:#c3cec7;margin-top:8px}
-.weather-remove-place{font-size:15px!important;color:#c3cec7!important}
-#weatherLocations{display:flex;flex-direction:column;gap:5px}
+#weatherTile{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ min-width:94px;
+ min-height:54px;
+ padding:9px 15px;
+ border-radius:18px;
+ border:1px solid rgba(255,255,255,.22);
+ background:rgba(25,34,30,.88);
+ color:#fff;
+ backdrop-filter:blur(14px);
+ box-shadow:0 8px 28px #0006;
+ cursor:pointer;
+ touch-action:pan-y;
+}
+#weatherIcon{font-size:27px;line-height:1}
+#weatherTemperature{font-size:23px;font-weight:700}
+#weatherTile:active{transform:scale(.97)}
+#weatherDetail{
+ position:fixed;
+ inset:0;
+ z-index:100001;
+ display:none;
+ align-items:center;
+ justify-content:center;
+ padding:16px;
+ background:rgba(0,0,0,.72);
+ backdrop-filter:blur(12px);
+}
+#weatherDetail.open{display:flex}
+.weather-detail-card{
+ width:min(760px,100%);
+ max-height:90vh;
+ overflow:auto;
+ padding:22px;
+ border-radius:22px;
+ border:1px solid rgba(255,255,255,.18);
+ background:#202a25;
+ color:#fff;
+ box-shadow:0 20px 60px #0009;
+}
+.weather-detail-head{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ margin-bottom:14px;
+}
+.weather-detail-head h2{font-size:25px;margin:0}
+.weather-detail-head button{
+ border:0;
+ border-radius:10px;
+ background:#34413b;
+ color:#fff;
+ padding:8px 13px;
+ font-size:22px;
+ cursor:pointer;
+}
+.weather-overview{
+ display:flex;
+ align-items:center;
+ gap:18px;
+ padding:16px 0 20px;
+ border-bottom:1px solid #46524c;
+}
+.weather-big-icon{font-size:64px}
+.weather-big-temp{font-size:48px;font-weight:700;line-height:1}
+.weather-big-desc{font-size:15px;color:#c4d0c8;margin-top:7px}
+.weather-feels{font-size:13px;color:#aeb9b2;margin-top:4px}
+.weather-metrics{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin-top:16px;
+}
+.weather-metric{
+ min-width:0;
+ padding:15px;
+ border:1px solid #46524c;
+ border-radius:14px;
+ background:#29352f;
+}
+.weather-metric-label{font-size:13px;color:#b5c1b9;margin-bottom:8px}
+.weather-metric-value{font-size:22px;font-weight:700;overflow-wrap:anywhere}
+.weather-metric-note{font-size:12px;color:#aeb9b2;margin-top:5px}
+.weather-updated{font-size:12px;color:#aeb9b2;margin-top:15px}
+.weather-error{color:#ffc1a8;font-size:14px;padding:15px 0}
+#weatherDetail select{
+ width:auto;
+ max-width:55%;
+ padding:8px;
+ font-size:15px;
+}
+#weatherLocations{display:none}
 #weatherPlaceList{display:flex;flex-direction:column;gap:7px}
 .weather-setting-place{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;background:#18201d;border:1px solid #46524c;border-radius:9px}
 .weather-setting-place span{overflow-wrap:anywhere}
@@ -726,18 +783,38 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
 @media(max-width:600px){
  #gearBtn{top:10px;right:10px;width:42px;height:42px}
  #weatherWidget{right:10px;bottom:10px}
+ .weather-detail-card{padding:16px}
+ .weather-metrics{gap:8px}
+ .weather-metric{padding:12px}
+ .weather-metric-value{font-size:19px}
 }
 </style>
 
 <button id="gearBtn" type="button" aria-label="Open settings">⚙</button>
 
-<div id="weatherWidget" aria-live="polite">
- <div class="weather-widget-heading">
-  <strong>Weather</strong>
-  <button id="removeWeather" title="Hide weather widget">×</button>
+<div id="weatherWidget">
+ <button id="weatherTile" type="button" aria-label="Open detailed weather">
+  <span id="weatherIcon">🌤️</span>
+  <span id="weatherTemperature">--°</span>
+ </button>
+</div>
+
+<div id="weatherDetail" aria-modal="true" role="dialog">
+ <div class="weather-detail-card">
+  <div class="weather-detail-head">
+   <div>
+    <h2 id="weatherPlaceTitle">Weather</h2>
+    <p id="weatherPlaceSubtitle" class="weather-big-desc">Current conditions</p>
+   </div>
+   <div style="display:flex;align-items:center;gap:8px">
+    <select id="weatherDetailPlace" aria-label="Choose weather location"></select>
+    <button id="closeWeatherDetail" type="button" aria-label="Close">×</button>
+   </div>
+  </div>
+  <div id="weatherDetailContent">
+   <p class="weather-error">Loading weather…</p>
+  </div>
  </div>
- <div id="weatherLocations"></div>
- <div class="weather-muted">Weather by Open-Meteo</div>
 </div>
 
 <div id="customPanel" aria-modal="true" role="dialog">
@@ -752,7 +829,6 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   </div>
 
   <hr style="border-color:#46524c;width:100%">
-
   <h2>Photos</h2>
   <div class="cp-row">
    <button id="cpAddPhotos">Add photos</button>
@@ -760,7 +836,6 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   </div>
 
   <hr style="border-color:#46524c;width:100%">
-
   <div class="cp-row">
    <button id="editLayout">Enable edit mode</button>
    <button class="secondary" id="resetLayout">Reset clock position</button>
@@ -789,18 +864,26 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   </div>
 
   <hr style="border-color:#46524c;width:100%">
+  <h2>Screen brightness</h2>
+  <p>Adjust how bright the Family Frame display appears.</p>
+  <div>
+   <label for="screenBrightness">Brightness: <span id="brightnessValue">100%</span></label>
+   <input id="screenBrightness" type="range" min="10" max="100" value="100">
+  </div>
+  <button class="secondary" id="resetBrightness">Reset brightness</button>
 
+  <hr style="border-color:#46524c;width:100%">
   <h2>Weather</h2>
-  <p>Enter a suburb, town or city. You do not need to share your device location.</p>
+  <p>Add the suburb, town or city you want. Locations are saved only in this browser.</p>
 
   <div>
    <label for="weatherLocationInput">Location name</label>
-   <input id="weatherLocationInput" type="text" placeholder="e.g. Wollert">
+   <input id="weatherLocationInput" type="text" placeholder="e.g. Wollert, Victoria">
   </div>
 
   <div class="cp-row">
    <button id="addWeatherLocation">Add location</button>
-   <button class="secondary" id="refreshWeather">Refresh weather</button>
+   <button class="secondary" id="refreshWeather">Refresh now</button>
   </div>
 
   <div>
@@ -808,10 +891,24 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
    <div id="weatherPlaceList"></div>
   </div>
 
-  <button id="addWeather">Show weather widget</button>
+  <div>
+   <label for="weatherRefreshRate">Automatic refresh interval</label>
+   <select id="weatherRefreshRate">
+    <option value="5">Every 5 minutes</option>
+    <option value="10">Every 10 minutes</option>
+    <option value="15">Every 15 minutes</option>
+    <option value="30">Every 30 minutes</option>
+    <option value="60">Every hour</option>
+   </select>
+  </div>
+
+  <div class="cp-row">
+   <button id="addWeather">Show weather tile</button>
+   <button class="secondary" id="hideWeather">Hide weather tile</button>
+  </div>
+  <p class="small">Drag the weather tile around the screen to place it wherever you want. Its position is saved in this browser.</p>
 
   <hr style="border-color:#46524c;width:100%">
-
   <h2>Add a page or shortcut</h2>
   <p>New pages appear when you swipe left.</p>
 
@@ -829,13 +926,8 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
    <button id="addPage">Add page</button>
    <button class="secondary" id="addYoutube">Add YouTube player</button>
   </div>
-
   <div id="customPageList"></div>
-
-  <p style="font-size:12px">
-   YouTube Music, Spotify and Apple Music can be added as shortcuts.
-   Playback and sign-in are controlled by those services.
-  </p>
+  <p style="font-size:12px">YouTube Music, Spotify and Apple Music can be added as shortcuts. Playback and sign-in are controlled by those services.</p>
  </div>
 </div>
 
@@ -849,7 +941,8 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  };
 
  const put=(key,value)=>{
-  localStorage.setItem(key,JSON.stringify(value));
+  try{localStorage.setItem(key,JSON.stringify(value))}
+  catch(e){}
  };
 
  const gear=el('gearBtn');
@@ -859,20 +952,12 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
 
  let editMode=false;
  let dragTarget=null;
-
  let pages=get('ff_custom_pages',[]);
  let prefs=get('ff_layout_prefs',{
-  clockSize:104,
-  dateSize:32,
-  clockColor:'#ece8dc',
-  dateColor:'#f4f0e6',
-  clockX:0,
-  clockY:0,
-  dateX:0,
-  dateY:0
+  clockSize:104,dateSize:32,clockColor:'#ece8dc',dateColor:'#f4f0e6',
+  clockX:0,clockY:0,dateX:0,dateY:0
  });
 
- /* ---------- Clock customisation ---------- */
  function savePrefs(){put('ff_layout_prefs',prefs)}
 
  function applyPrefs(){
@@ -880,10 +965,8 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   el('date').style.fontSize=prefs.dateSize+'px';
   el('time').style.color=prefs.clockColor;
   el('date').style.color=prefs.dateColor;
-
   el('time').style.transform=`translate(${prefs.clockX}px,${prefs.clockY}px)`;
   el('date').style.transform=`translate(${prefs.dateX}px,${prefs.dateY}px)`;
-
   el('clockSize').value=prefs.clockSize;
   el('dateSize').value=prefs.dateSize;
   el('clockColor').value=prefs.clockColor;
@@ -895,7 +978,6 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  const observer=new MutationObserver(()=>{
   gear.classList.toggle('show',el('ui').classList.contains('on'));
  });
-
  observer.observe(el('ui'),{attributes:true,attributeFilter:['class']});
 
  gear.onclick=e=>{
@@ -906,10 +988,7 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  };
 
  el('closeCustom').onclick=()=>panel.classList.remove('open');
-
- panel.onclick=e=>{
-  if(e.target===panel)panel.classList.remove('open');
- };
+ panel.onclick=e=>{if(e.target===panel)panel.classList.remove('open')};
 
  el('editLayout').onclick=()=>{
   editMode=!editMode;
@@ -935,51 +1014,27 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  });
 
  el('resetLayout').onclick=()=>{
-  prefs.clockX=0;
-  prefs.clockY=0;
-  prefs.dateX=0;
-  prefs.dateY=0;
-  applyPrefs();
-  savePrefs();
+  prefs.clockX=0;prefs.clockY=0;prefs.dateX=0;prefs.dateY=0;
+  applyPrefs();savePrefs();
  };
 
  function makeMovable(element,key){
   element.style.touchAction='none';
-
   element.addEventListener('pointerdown',e=>{
    if(!editMode||panel.classList.contains('open'))return;
-
-   dragTarget={
-    element,
-    key,
-    startX:e.clientX,
-    startY:e.clientY,
-    baseX:Number(prefs[key+'X']||0),
-    baseY:Number(prefs[key+'Y']||0)
-   };
-
+   dragTarget={element,key,startX:e.clientX,startY:e.clientY,baseX:Number(prefs[key+'X']||0),baseY:Number(prefs[key+'Y']||0)};
    element.setPointerCapture(e.pointerId);
-   e.preventDefault();
-   e.stopPropagation();
+   e.preventDefault();e.stopPropagation();
   });
-
   element.addEventListener('pointermove',e=>{
    if(!dragTarget||dragTarget.element!==element||!editMode)return;
-
    const x=dragTarget.baseX+e.clientX-dragTarget.startX;
    const y=dragTarget.baseY+e.clientY-dragTarget.startY;
-
-   prefs[key+'X']=x;
-   prefs[key+'Y']=y;
-
+   prefs[key+'X']=x;prefs[key+'Y']=y;
    element.style.transform=`translate(${x}px,${y}px)`;
    savePrefs();
   });
-
-  const stop=()=>{
-   if(dragTarget&&dragTarget.element===element)dragTarget=null;
-  };
-
+  const stop=()=>{if(dragTarget&&dragTarget.element===element)dragTarget=null};
   element.addEventListener('pointerup',stop);
   element.addEventListener('pointercancel',stop);
  }
@@ -987,207 +1042,448 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  makeMovable(el('time'),'clock');
  makeMovable(el('date'),'date');
 
- /* ---------- Weather: manually entered locations ---------- */
+ 
+ /* Brightness control */
+ const brightnessSlider = el('screenBrightness');
+ const brightnessValue = el('brightnessValue');
 
- // Wollert is the default location on a new installation.
- let weatherPlaces=get('ff_weather_places',['Wollert']);
+ function applyBrightness(value) {
+  const amount = Math.max(10, Math.min(100, Number(value) || 100));
 
- if(!Array.isArray(weatherPlaces))weatherPlaces=['Wollert'];
+  // At 100%, remove the filter completely to preserve original colours.
+  if (amount >= 100) {
+   el('stage').style.removeProperty('filter');
+  } else {
+   el('stage').style.filter = `brightness(${amount}%)`;
+  }
 
- let weatherEnabled=get('ff_weather_enabled',false);
-
- function weatherCode(code){
-  if(code===0)return 'Clear sky';
-  if([1,2,3].includes(code))return 'Partly cloudy';
-  if([45,48].includes(code))return 'Fog';
-  if([51,53,55,56,57].includes(code))return 'Drizzle';
-  if([61,63,65,66,67,80,81,82].includes(code))return 'Rain';
-  if([71,73,75,77,85,86].includes(code))return 'Snow';
-  if([95,96,99].includes(code))return 'Thunderstorm';
-  return 'Current conditions';
+  brightnessSlider.value = amount;
+  brightnessValue.textContent = amount + '%';
+  put('ff_screen_brightness', amount);
  }
 
- function saveWeatherPlaces(){
-  put('ff_weather_places',weatherPlaces);
+ brightnessSlider.oninput = () => applyBrightness(brightnessSlider.value);
+ el('resetBrightness').onclick = () => applyBrightness(100);
+
+ applyBrightness(get('ff_screen_brightness', 100));
+
+
+ /* Weather locations are per-browser, not a shared default. */
+ let weatherPlaces=get('ff_weather_places',[]);
+ if(!Array.isArray(weatherPlaces))weatherPlaces=[];
+ let weatherEnabled=get('ff_weather_enabled',false);
+ let selectedWeatherPlace=get('ff_weather_selected','');
+ let refreshMinutes=Number(get('ff_weather_refresh',5));
+ if(![5,10,15,30,60].includes(refreshMinutes))refreshMinutes=5;
+ let weatherTimer=null;
+ let weatherData={};
+ let weatherRequest=0;
+ let tileDrag=null;
+ let tileMoved=false;
+ let weatherPosition=get('ff_weather_position',null);
+
+ function saveWeatherPlaces(){put('ff_weather_places',weatherPlaces)}
+
+ function weatherIcon(code,isDay=true){
+  if(code===0)return isDay?'☀️':'🌙';
+  if(code===1)return isDay?'🌤️':'☁️';
+  if(code===2)return '⛅';
+  if(code===3)return '☁️';
+  if([45,48].includes(code))return '🌫️';
+  if([51,53,55,56,57].includes(code))return '🌦️';
+  if([61,63,65,66,67,80,81,82].includes(code))return '🌧️';
+  if([71,73,75,77,85,86].includes(code))return '❄️';
+  if([95,96,99].includes(code))return '⛈️';
+  return '🌡️';
+ }
+
+ function weatherDescription(code){
+  if(code===0)return 'Clear sky';
+  if(code===1)return 'Mainly clear';
+  if(code===2)return 'Partly cloudy';
+  if(code===3)return 'Overcast';
+  if([45,48].includes(code))return 'Fog';
+  if([51,53,55,56,57].includes(code))return 'Drizzle';
+  if([61,63,65,66,67].includes(code))return 'Rain';
+  if([71,73,75,77].includes(code))return 'Snow';
+  if([80,81,82].includes(code))return 'Rain showers';
+  if([85,86].includes(code))return 'Snow showers';
+  if([95,96,99].includes(code))return 'Thunderstorm';
+  return 'Current conditions';
  }
 
  function renderWeatherPlaceList(){
   const list=el('weatherPlaceList');
   list.innerHTML='';
-
   if(!weatherPlaces.length){
-   list.textContent='No locations added yet.';
+   list.textContent='No locations saved. Add a suburb or city above.';
    return;
   }
-
   weatherPlaces.forEach((place,index)=>{
    const row=document.createElement('div');
    row.className='weather-setting-place';
-
    const name=document.createElement('span');
    name.textContent=place;
-
    const remove=document.createElement('button');
    remove.className='secondary';
    remove.type='button';
    remove.textContent='Remove';
-
    remove.onclick=()=>{
     weatherPlaces.splice(index,1);
     saveWeatherPlaces();
+    if(selectedWeatherPlace===place)selectedWeatherPlace=weatherPlaces[0]||'';
+    put('ff_weather_selected',selectedWeatherPlace);
     renderWeatherPlaceList();
-    renderWeather();
+    updateWeatherTile();
+    renderWeatherDetail();
    };
-
    row.append(name,remove);
    list.appendChild(row);
   });
  }
 
  async function findCoordinates(place){
-  const url='https://geocoding-api.open-meteo.com/v1/search?name='+
-   encodeURIComponent(place)+
-   '&count=10&language=en&format=json';
-
+  const url='https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(place)+'&count=10&language=en&format=json';
   const response=await fetch(url);
   if(!response.ok)throw new Error('Location search failed');
-
   const data=await response.json();
   if(!data.results||!data.results.length)throw new Error('Location not found');
+  const exactAustralian=data.results.find(x=>x.country_code==='AU'&&
+   (x.name.toLowerCase()===place.toLowerCase()||
+    (x.name+', '+(x.admin1||'')).toLowerCase()===place.toLowerCase()));
+  return exactAustralian||data.results.find(x=>x.country_code==='AU')||data.results[0];
+ }
 
-  // Prefer an Australian result when one is available.
-  const australian=data.results.find(x=>x.country_code==='AU');
-  return australian||data.results[0];
+ function nearestHourlyValue(hourly,key,currentTime){
+  if(!hourly||!hourly.time||!hourly[key])return null;
+  const target=new Date(currentTime).getTime();
+  let best=0,bestDiff=Infinity;
+  hourly.time.forEach((t,i)=>{
+   const diff=Math.abs(new Date(t).getTime()-target);
+   if(diff<bestDiff){bestDiff=diff;best=i}
+  });
+  return hourly[key][best]??null;
  }
 
  async function getWeather(place){
   const location=await findCoordinates(place);
+  const lat=location.latitude,lon=location.longitude;
+  const forecastUrl='https://api.open-meteo.com/v1/forecast?latitude='+lat+
+   '&longitude='+lon+
+   '&current=temperature_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,relative_humidity_2m,surface_pressure'+
+   '&hourly=uv_index,visibility,precipitation_probability'+
+   '&daily=uv_index_max,precipitation_probability_max'+
+   '&temperature_unit=celsius&wind_speed_unit=kmh&timezone=auto&forecast_days=1';
 
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+
-   encodeURIComponent(location.latitude)+
-   '&longitude='+
-   encodeURIComponent(location.longitude)+
-   '&current=temperature_2m,apparent_temperature,weather_code,relative_humidity_2m&temperature_unit=celsius&timezone=auto';
+  const airUrl='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+
+   '&longitude='+lon+
+   '&current=us_aqi,european_aqi,pm2_5,pm10&timezone=auto';
 
-  const response=await fetch(url);
-  if(!response.ok)throw new Error('Weather request failed');
+  const [forecastResponse,airResponse]=await Promise.all([
+   fetch(forecastUrl),
+   fetch(airUrl).catch(()=>null)
+  ]);
 
-  const data=await response.json();
+  if(!forecastResponse.ok)throw new Error('Weather service unavailable');
+  const forecast=await forecastResponse.json();
+  const current=forecast.current;
+  if(!current)throw new Error('Current weather unavailable');
+
+  let air=null;
+  if(airResponse&&airResponse.ok){
+   try{air=(await airResponse.json()).current||null}catch(e){}
+  }
+
+  const now=current.time;
+  const uv=nearestHourlyValue(forecast.hourly,'uv_index',now);
+  const visibility=nearestHourlyValue(forecast.hourly,'visibility',now);
+  const rainChance=nearestHourlyValue(forecast.hourly,'precipitation_probability',now);
+  const direction=Number(current.wind_direction_10m);
+  const compass=['N','NE','E','SE','S','SW','W','NW'];
+  const directionName=compass[Math.round(direction/45)%8];
 
   return{
    name:location.name,
    region:location.admin1||location.country||'',
-   temperature:Math.round(data.current.temperature_2m),
-   feelsLike:Math.round(data.current.apparent_temperature),
-   humidity:data.current.relative_humidity_2m,
-   description:weatherCode(data.current.weather_code)
+   temperature:Math.round(current.temperature_2m),
+   feelsLike:Math.round(current.apparent_temperature),
+   code:current.weather_code,
+   isDay:current.is_day===1,
+   description:weatherDescription(current.weather_code),
+   precipitation:current.precipitation,
+   rainChance,
+   wind:current.wind_speed_10m,
+   windDirection:directionName,
+   humidity:current.relative_humidity_2m,
+   pressure:current.surface_pressure,
+   uv,
+   visibility,
+   aqi:air?.us_aqi??air?.european_aqi??null,
+   aqiType:air?.us_aqi!=null?'US AQI':'European AQI',
+   pm25:air?.pm2_5??null,
+   pm10:air?.pm10??null,
+   updated:new Date()
   };
  }
 
- async function renderWeather(){
-  const container=el('weatherLocations');
-  container.innerHTML='';
-
-  if(!weatherPlaces.length){
-   container.textContent='Add a location in settings to see the weather.';
-   return;
-  }
-
-  weatherPlaces.forEach((place,index)=>{
-   const card=document.createElement('div');
-   card.className='weather-card';
-
-   const top=document.createElement('div');
-   top.className='weather-card-top';
-
-   const name=document.createElement('div');
-   name.className='weather-card-place';
-   name.textContent=place;
-
-   const temperature=document.createElement('div');
-   temperature.className='weather-card-temp';
-   temperature.textContent='--°';
-
-   top.append(name,temperature);
-
-   const description=document.createElement('div');
-   description.className='weather-card-desc';
-   description.textContent='Loading weather…';
-
-   card.append(top,description);
-   container.appendChild(card);
-
-   getWeather(place).then(result=>{
-    name.textContent=result.name+(result.region?', '+result.region:'');
-    temperature.textContent=result.temperature+'°C';
-    description.textContent=result.description+
-     ' · Feels like '+result.feelsLike+'°C'+
-     ' · Humidity '+result.humidity+'%';
-   }).catch(()=>{
-    description.className='weather-card-error';
-    description.textContent='Could not find weather for this location. Check the spelling or try adding the suburb and state.';
-   });
-  });
+ function metric(label,value,note=''){
+  return `<div class="weather-metric"><div class="weather-metric-label">${label}</div><div class="weather-metric-value">${value}</div>${note?`<div class="weather-metric-note">${note}</div>`:''}</div>`;
  }
 
- el('addWeatherLocation').onclick=()=>{
+ function formatVisibility(metres){
+  if(metres==null)return 'Unavailable';
+  return metres>=1000?(metres/1000).toFixed(1)+' km':Math.round(metres)+' m';
+ }
+
+ function aqiDescription(aqi){
+  if(aqi==null)return 'Air quality data unavailable';
+  if(aqi<=50)return 'Good';
+  if(aqi<=100)return 'Moderate';
+  if(aqi<=150)return 'Unhealthy for sensitive groups';
+  if(aqi<=200)return 'Unhealthy';
+  if(aqi<=300)return 'Very unhealthy';
+  return 'Hazardous';
+ }
+
+ function updateWeatherTile(){
+  const place=selectedWeatherPlace||weatherPlaces[0];
+  const data=place?weatherData[place]:null;
+  if(!place){
+   el('weatherIcon').textContent='🌤️';
+   el('weatherTemperature').textContent='--°';
+   return;
+  }
+  if(!data){
+   el('weatherIcon').textContent='🌡️';
+   el('weatherTemperature').textContent='--°';
+   return;
+  }
+  el('weatherIcon').textContent=weatherIcon(data.code,data.isDay);
+  el('weatherTemperature').textContent=data.temperature+'°';
+ }
+
+ function renderWeatherDetail(){
+  const select=el('weatherDetailPlace');
+  const place=selectedWeatherPlace||weatherPlaces[0]||'';
+  select.innerHTML='';
+  weatherPlaces.forEach(p=>{
+   const option=document.createElement('option');
+   option.value=p;option.textContent=p;
+   select.appendChild(option);
+  });
+  select.value=place;
+  if(!place){
+   el('weatherPlaceTitle').textContent='No weather location';
+   el('weatherPlaceSubtitle').textContent='Add a location in Settings.';
+   el('weatherDetailContent').innerHTML='<p class="weather-error">Open Settings and add a suburb, town or city to see weather information.</p>';
+   return;
+  }
+
+  const data=weatherData[place];
+  el('weatherPlaceTitle').textContent=data?data.name+(data.region?', '+data.region:''):place;
+  if(!data){
+   el('weatherPlaceSubtitle').textContent='Current weather';
+   el('weatherDetailContent').innerHTML='<p class="weather-error">Loading the latest weather information…</p>';
+   return;
+  }
+
+  el('weatherPlaceSubtitle').textContent=data.description;
+  const overview=`
+   <div class="weather-overview">
+    <div class="weather-big-icon">${weatherIcon(data.code,data.isDay)}</div>
+    <div>
+     <div class="weather-big-temp">${data.temperature}°C</div>
+     <div class="weather-big-desc">${data.description}</div>
+     <div class="weather-feels">Feels like ${data.feelsLike}°C</div>
+    </div>
+   </div>`;
+
+  const metrics=[
+   metric('🌧️ Precipitation',data.precipitation==null?'Unavailable':data.precipitation+' mm',
+    data.rainChance==null?'Chance unavailable':'Chance of precipitation: '+data.rainChance+'%'),
+   metric('💨 Wind',data.wind==null?'Unavailable':Math.round(data.wind)+' km/h',
+    data.windDirection?'Direction: '+data.windDirection:''),
+   metric('🌫️ Air Quality',data.aqi==null?'Unavailable':data.aqi+' AQI',
+    data.aqi==null?'Air quality feed unavailable':data.aqiType+' · '+aqiDescription(data.aqi)+
+     (data.pm25!=null?' · PM2.5 '+data.pm25+' µg/m³':'')),
+   metric('💧 Humidity',data.humidity==null?'Unavailable':data.humidity+'%','Relative humidity'),
+   metric('🌡️ Pressure',data.pressure==null?'Unavailable':Math.round(data.pressure)+' hPa','Atmospheric pressure'),
+   metric('☀️ UV',data.uv==null?'Unavailable':Number(data.uv).toFixed(1),
+    data.uv==null?'UV data unavailable':data.uv<=2?'Low':data.uv<=5?'Moderate':data.uv<=7?'High':data.uv<=10?'Very high':'Extreme'),
+   metric('👁️ Visibility',formatVisibility(data.visibility),'Current visibility estimate')
+  ].join('');
+
+  el('weatherDetailContent').innerHTML=overview+
+   '<div class="weather-metrics">'+metrics+'</div>'+
+   '<div class="weather-updated">Weather data time: '+new Date(data.updated).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'})+
+   ' · Refreshes every '+refreshMinutes+' minutes. Data supplied by Open-Meteo.</div>';
+ }
+
+ async function refreshWeather(){
+  const request=++weatherRequest;
+  if(!weatherPlaces.length){
+   updateWeatherTile();
+   renderWeatherDetail();
+   return;
+  }
+
+  const places=[...weatherPlaces];
+  await Promise.all(places.map(async place=>{
+   try{
+    const result=await getWeather(place);
+    if(request!==weatherRequest)return;
+    weatherData[place]=result;
+   }catch(error){
+    if(request!==weatherRequest)return;
+    weatherData[place]=null;
+   }
+  }));
+
+  if(request!==weatherRequest)return;
+  updateWeatherTile();
+  renderWeatherDetail();
+ }
+
+ function startWeatherTimer(){
+  clearInterval(weatherTimer);
+  weatherTimer=setInterval(refreshWeather,refreshMinutes*60*1000);
+  put('ff_weather_refresh',refreshMinutes);
+ }
+
+ function applyWeatherPosition(){
+  if(weatherPosition&&Number.isFinite(weatherPosition.x)&&Number.isFinite(weatherPosition.y)){
+   weather.style.left=weatherPosition.x+'px';
+   weather.style.top=weatherPosition.y+'px';
+   weather.style.right='auto';
+   weather.style.bottom='auto';
+  }else{
+   weather.style.left='auto';
+   weather.style.top='auto';
+   weather.style.right='22px';
+   weather.style.bottom='22px';
+  }
+ }
+
+ function keepWeatherInBounds(){
+  const rect=weather.getBoundingClientRect();
+  const x=Math.max(0,Math.min(window.innerWidth-rect.width,rect.left));
+  const y=Math.max(0,Math.min(window.innerHeight-rect.height,rect.top));
+  weatherPosition={x,y};
+  put('ff_weather_position',weatherPosition);
+  applyWeatherPosition();
+ }
+
+ applyWeatherPosition();
+ window.addEventListener('resize',()=>{
+  if(weatherPosition)keepWeatherInBounds();
+ });
+
+ el('weatherTile').addEventListener('pointerdown',e=>{
+  tileDrag={startX:e.clientX,startY:e.clientY,baseX:weather.getBoundingClientRect().left,baseY:weather.getBoundingClientRect().top};
+  tileMoved=false;
+  el('weatherTile').setPointerCapture(e.pointerId);
+ });
+
+ el('weatherTile').addEventListener('pointermove',e=>{
+  if(!tileDrag)return;
+  const dx=e.clientX-tileDrag.startX,dy=e.clientY-tileDrag.startY;
+  if(Math.abs(dx)>7||Math.abs(dy)>7)tileMoved=true;
+  if(!tileMoved)return;
+  const x=Math.max(0,Math.min(window.innerWidth-weather.offsetWidth,tileDrag.baseX+dx));
+  const y=Math.max(0,Math.min(window.innerHeight-weather.offsetHeight,tileDrag.baseY+dy));
+  weather.style.left=x+'px';weather.style.top=y+'px';
+  weather.style.right='auto';weather.style.bottom='auto';
+ });
+
+ el('weatherTile').addEventListener('pointerup',()=>{
+  if(tileDrag&&tileMoved)keepWeatherInBounds();
+  tileDrag=null;
+ });
+
+ el('weatherTile').addEventListener('click',()=>{
+  if(tileMoved){tileMoved=false;return}
+  el('weatherDetail').classList.add('open');
+  renderWeatherDetail();
+  refreshWeather();
+ });
+
+ el('closeWeatherDetail').onclick=()=>el('weatherDetail').classList.remove('open');
+ el('weatherDetail').onclick=e=>{
+  if(e.target===el('weatherDetail'))el('weatherDetail').classList.remove('open');
+ };
+
+ el('weatherDetailPlace').onchange=e=>{
+  selectedWeatherPlace=e.target.value;
+  put('ff_weather_selected',selectedWeatherPlace);
+  updateWeatherTile();
+  renderWeatherDetail();
+ };
+
+ el('addWeatherLocation').onclick=async()=>{
   const input=el('weatherLocationInput');
   const place=input.value.trim();
-
-  if(!place){
-   toast('Enter a location first.');
-   input.focus();
-   return;
-  }
-
+  if(!place){toast('Enter a location first.');input.focus();return}
   if(weatherPlaces.some(x=>x.toLowerCase()===place.toLowerCase())){
-   toast('That location has already been added.');
-   return;
+   toast('That location has already been added.');return;
   }
-
   weatherPlaces.push(place);
+  selectedWeatherPlace=place;
+  put('ff_weather_selected',selectedWeatherPlace);
   saveWeatherPlaces();
   input.value='';
   renderWeatherPlaceList();
-  renderWeather();
-
-  toast('Location added.');
+  updateWeatherTile();
+  toast('Finding weather for '+place+'…');
+  await refreshWeather();
+  toast(weatherData[place]?'Location added.':'Location added, but weather could not be loaded.');
  };
 
  el('weatherLocationInput').addEventListener('keydown',e=>{
-  if(e.key==='Enter'){
-   e.preventDefault();
-   el('addWeatherLocation').click();
-  }
+  if(e.key==='Enter'){e.preventDefault();el('addWeatherLocation').click()}
  });
 
- el('refreshWeather').onclick=()=>{
-  renderWeather();
+ el('refreshWeather').onclick=async()=>{
   toast('Refreshing weather…');
+  await refreshWeather();
+  toast('Weather refresh complete.');
+ };
+
+ el('weatherRefreshRate').value=String(refreshMinutes);
+ el('weatherRefreshRate').onchange=e=>{
+  refreshMinutes=Number(e.target.value);
+  startWeatherTimer();
+  renderWeatherDetail();
+  toast('Weather will refresh every '+refreshMinutes+' minutes.');
  };
 
  el('addWeather').onclick=()=>{
+  if(!weatherPlaces.length){
+   toast('Add a weather location first.');
+   el('weatherLocationInput').focus();
+   return;
+  }
   weatherEnabled=true;
   put('ff_weather_enabled',true);
   weather.classList.add('show');
-  renderWeather();
-  toast('Weather widget enabled.');
+  refreshWeather();
+  toast('Weather tile enabled.');
  };
 
- el('removeWeather').onclick=()=>{
+ el('hideWeather').onclick=()=>{
   weatherEnabled=false;
   put('ff_weather_enabled',false);
   weather.classList.remove('show');
+  el('weatherDetail').classList.remove('open');
+  toast('Weather tile hidden.');
  };
 
- if(weatherEnabled){
-  weather.classList.add('show');
-  renderWeather();
- }
-
+ if(weatherEnabled)weather.classList.add('show');
  renderWeatherPlaceList();
+ startWeatherTimer();
+ if(weatherPlaces.length)refreshWeather();
+ updateWeatherTile();
 
- /* ---------- Website pages ---------- */
+ /* Website pages */
  function addPage(title,url,kind='link'){
   try{
    const address=new URL(url);
@@ -1197,14 +1493,7 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
    toast('Enter a valid website address starting with https://');
    return;
   }
-
-  const page={
-   id:'pg_'+Date.now(),
-   title:title.trim()||'Website',
-   url,
-   kind
-  };
-
+  const page={id:'pg_'+Date.now(),title:title.trim()||'Website',url,kind};
   pages.push(page);
   put('ff_custom_pages',pages);
   renderCustomPages();
@@ -1214,15 +1503,12 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
 
  function renderCustomPages(){
   document.querySelectorAll('.custom-page').forEach(p=>p.remove());
-
   pages.forEach(p=>{
    const section=document.createElement('section');
    section.className='custom-page';
-
    const heading=document.createElement('h2');
    heading.textContent=p.title;
    section.appendChild(heading);
-
    if(p.kind==='youtube'&&p.embed){
     const frame=document.createElement('iframe');
     frame.src=p.embed;
@@ -1231,14 +1517,12 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
     frame.allowFullscreen=true;
     section.appendChild(frame);
    }
-
    const link=document.createElement('a');
    link.className='custom-link';
    link.href=p.url;
    link.target='_blank';
    link.rel='noopener noreferrer';
    link.textContent='Open '+p.title+' ↗';
-
    section.appendChild(link);
    el('pages').appendChild(section);
   });
@@ -1247,56 +1531,34 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  function renderPageList(){
   const list=el('customPageList');
   list.innerHTML='';
-
-  if(!pages.length){
-   list.textContent='No extra pages yet.';
-   return;
-  }
-
+  if(!pages.length){list.textContent='No extra pages yet.';return}
   pages.forEach(p=>{
    const row=document.createElement('div');
    row.style.cssText='display:flex;align-items:center;gap:8px;margin-top:7px';
-
    const name=document.createElement('span');
-   name.textContent=p.title;
-   name.style.flex='1';
-
+   name.textContent=p.title;name.style.flex='1';
    const remove=document.createElement('button');
-   remove.className='secondary';
-   remove.textContent='Remove';
-
+   remove.className='secondary';remove.textContent='Remove';
    remove.onclick=()=>{
     pages=pages.filter(x=>x.id!==p.id);
     put('ff_custom_pages',pages);
-    renderCustomPages();
-    renderPageList();
+    renderCustomPages();renderPageList();
    };
-
    row.append(name,remove);
    list.appendChild(row);
   });
  }
 
- el('addPage').onclick=()=>{
-  addPage(el('newPageTitle').value,el('newPageUrl').value);
- };
+ el('addPage').onclick=()=>addPage(el('newPageTitle').value,el('newPageUrl').value);
 
  el('addYoutube').onclick=()=>{
   const raw=el('newPageUrl').value.trim();
   const match=raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-
-  if(!match){
-   toast('Paste a YouTube video link first.');
-   return;
-  }
-
+  if(!match){toast('Paste a YouTube video link first.');return}
   const videoId=match[1];
   const title=el('newPageTitle').value.trim()||'YouTube video';
-
   addPage(title,'https://www.youtube.com/watch?v='+videoId,'youtube');
-
   const p=pages[pages.length-1];
-
   if(p&&p.kind==='youtube'){
    p.embed='https://www.youtube-nocookie.com/embed/'+videoId;
    put('ff_custom_pages',pages);
@@ -1304,9 +1566,7 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   }
  };
 
- /* ---------- Existing photo controls ---------- */
  el('cpAddPhotos').onclick=openAdd;
-
  el('cpPhotoSettings').onclick=()=>{
   panel.classList.remove('open');
   renderSet();
