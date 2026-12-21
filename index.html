@@ -274,6 +274,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 
+
 <!-- PRIVATE ACCESS SCREEN -->
 <style>
 #privateGate {
@@ -343,17 +344,22 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 
 <script>
 const PRIVATE_CODE = "F4MI7YFRAM3#2876";
+const UNLOCK_KEY = "familyFrameUnlocked";
 
 function unlockPrivateSite() {
-    const entered =
-        document.getElementById("gateCode").value;
+    const entered = document.getElementById("gateCode").value;
 
     if (entered === PRIVATE_CODE) {
+        localStorage.setItem(UNLOCK_KEY, "true");
         document.getElementById("privateGate").remove();
     } else {
         document.getElementById("gateError").textContent =
             "Incorrect access code. Try again.";
     }
+}
+
+if (localStorage.getItem(UNLOCK_KEY) === "true") {
+    document.getElementById("privateGate").remove();
 }
 
 document.getElementById("gateCode").addEventListener(
@@ -367,451 +373,723 @@ document.getElementById("gateCode").addEventListener(
 </script>
 
 <style>
-/* Family Frame customisation */
+/* FAMILY FRAME CUSTOMISATION */
+
 #gearBtn {
- position:fixed;top:18px;right:18px;z-index:500;
- display:none;width:48px;height:48px;border:1px solid rgba(255,255,255,.28);
- border-radius:50%;background:rgba(25,32,29,.78);color:#f2b84b;
- font-size:25px;cursor:pointer;backdrop-filter:blur(12px)
+    position:fixed;
+    top:18px;
+    right:18px;
+    z-index:500;
+    display:none;
+    width:48px;
+    height:48px;
+    border:1px solid rgba(255,255,255,.28);
+    border-radius:50%;
+    background:rgba(25,32,29,.78);
+    color:#f2b84b;
+    font-size:25px;
+    cursor:pointer;
+    backdrop-filter:blur(12px);
 }
-#gearBtn.show{display:block}
+
+#gearBtn.show {
+    display:block;
+}
+
 #customPanel {
- position:fixed;inset:0;z-index:100000;display:none;align-items:center;
- justify-content:center;padding:18px;background:rgba(0,0,0,.72);
- backdrop-filter:blur(10px);font-family:system-ui,sans-serif
+    position:fixed;
+    inset:0;
+    z-index:100000;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    background:rgba(0,0,0,.72);
+    backdrop-filter:blur(10px);
+    font-family:system-ui,sans-serif;
 }
-#customPanel.open{display:flex}
+
+#customPanel.open {
+    display:flex;
+}
+
 #customPanel .cp-card {
- width:min(620px,100%);max-height:90vh;overflow:auto;background:#252d2a;
- color:#ece8dc;border:1px solid #46524c;border-radius:20px;padding:22px;
- display:flex;flex-direction:column;gap:13px
+    width:min(620px,100%);
+    max-height:90vh;
+    overflow:auto;
+    background:#252d2a;
+    color:#ece8dc;
+    border:1px solid #46524c;
+    border-radius:20px;
+    padding:22px;
+    display:flex;
+    flex-direction:column;
+    gap:13px;
 }
-#customPanel h2{font-size:25px;margin:0}
-#customPanel p{color:#aeb9b2;line-height:1.45}
-#customPanel label{font-size:14px;color:#cbd4ce;display:block;margin-bottom:5px}
-#customPanel input{width:100%;padding:11px;border-radius:9px;border:1px solid #46524c;background:#18201d;color:#fff;font-size:16px}
-#customPanel .cp-row{display:flex;gap:10px;flex-wrap:wrap}
-#customPanel .cp-row>*{flex:1;min-width:130px}
-#customPanel button{padding:11px 14px;border:0;border-radius:10px;background:#f2b84b;color:#1c2321;font-weight:700;font-size:15px;cursor:pointer}
-#customPanel button.secondary{background:#34413b;color:#ece8dc;border:1px solid #526057}
+
+#customPanel h2 {
+    font-size:25px;
+    margin:0;
+}
+
+#customPanel p {
+    color:#aeb9b2;
+    line-height:1.45;
+}
+
+#customPanel label {
+    font-size:14px;
+    color:#cbd4ce;
+    display:block;
+    margin-bottom:5px;
+}
+
+#customPanel input {
+    width:100%;
+    padding:11px;
+    border-radius:9px;
+    border:1px solid #46524c;
+    background:#18201d;
+    color:#fff;
+    font-size:16px;
+}
+
+#customPanel input[type="range"] {
+    padding:0;
+}
+
+#customPanel input[type="color"] {
+    min-height:42px;
+}
+
+#customPanel .cp-row {
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+#customPanel .cp-row>* {
+    flex:1;
+    min-width:130px;
+}
+
+#customPanel button {
+    padding:11px 14px;
+    border:0;
+    border-radius:10px;
+    background:#f2b84b;
+    color:#1c2321;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+}
+
+#customPanel button.secondary {
+    background:#34413b;
+    color:#ece8dc;
+    border:1px solid #526057;
+}
+
 #weatherWidget {
- position:fixed;right:22px;bottom:22px;z-index:8;display:none;
- min-width:190px;max-width:260px;padding:16px 18px;border-radius:18px;
- background:rgba(25,34,30,.82);border:1px solid rgba(255,255,255,.18);
- color:#fff;backdrop-filter:blur(14px);box-shadow:0 12px 40px #0006
+    position:fixed;
+    right:22px;
+    bottom:22px;
+    z-index:8;
+    display:none;
+    min-width:190px;
+    max-width:260px;
+    padding:16px 18px;
+    border-radius:18px;
+    background:rgba(25,34,30,.82);
+    border:1px solid rgba(255,255,255,.18);
+    color:#fff;
+    backdrop-filter:blur(14px);
+    box-shadow:0 12px 40px #0006;
 }
-#weatherWidget.show{display:block}
-#weatherWidget strong{font-size:28px}
-#weatherWidget .weather-muted{font-size:12px;color:#c3cec7;margin-top:5px}
-#weatherWidget button{float:right;background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
-#pages section.custom-page{padding:14vh 5vw 8vh;background:rgba(28,35,33,.94);gap:16px}
-.custom-page h2{margin:0}
+
+#weatherWidget.show {
+    display:block;
+}
+
+#weatherWidget strong {
+    font-size:28px;
+}
+
+#weatherWidget .weather-muted {
+    font-size:12px;
+    color:#c3cec7;
+    margin-top:5px;
+}
+
+#weatherWidget button {
+    float:right;
+    background:none;
+    border:0;
+    color:#fff;
+    font-size:18px;
+    cursor:pointer;
+}
+
+#pages section.custom-page {
+    padding:14vh 5vw 8vh;
+    background:rgba(28,35,33,.94);
+    gap:16px;
+}
+
+.custom-page h2 {
+    margin:0;
+}
+
 .custom-link {
- display:flex;align-items:center;justify-content:center;min-height:100px;
- padding:18px;border-radius:16px;background:#303b35;border:1px solid #526057;
- color:#f5eee0;text-decoration:none;font-size:19px;text-align:center
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100px;
+    padding:18px;
+    border-radius:16px;
+    background:#303b35;
+    border:1px solid #526057;
+    color:#f5eee0;
+    text-decoration:none;
+    font-size:19px;
+    text-align:center;
 }
-.custom-page iframe{width:min(900px,100%);aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
-#bar.editable{outline:2px dashed #f2b84b;outline-offset:5px;pointer-events:auto}
-#bar.editable #time,#bar.editable #date{cursor:move}
-#bar.editable:after{content:"EDIT MODE — drag the clock/date";display:block;color:#f2b84b;font-size:12px;margin-top:8px}
-@media(max-width:600px){
- #gearBtn{top:10px;right:10px;width:42px;height:42px}
- #weatherWidget{right:10px;bottom:10px}
+
+.custom-page iframe {
+    width:min(900px,100%);
+    aspect-ratio:16/9;
+    border:0;
+    border-radius:14px;
+    background:#000;
+}
+
+#bar.editable {
+    outline:2px dashed #f2b84b;
+    outline-offset:5px;
+    pointer-events:auto;
+}
+
+#bar.editable #time,
+#bar.editable #date {
+    cursor:move;
+}
+
+#bar.editable:after {
+    content:"EDIT MODE — drag the clock/date";
+    display:block;
+    color:#f2b84b;
+    font-size:12px;
+    margin-top:8px;
+}
+
+@media(max-width:600px) {
+    #gearBtn {
+        top:10px;
+        right:10px;
+        width:42px;
+        height:42px;
+    }
+
+    #weatherWidget {
+        right:10px;
+        bottom:10px;
+    }
 }
 </style>
 
 <button id="gearBtn" type="button" aria-label="Open settings">⚙</button>
 
 <div id="weatherWidget" aria-live="polite">
- <button id="removeWeather" title="Remove weather widget">×</button>
- <div id="weatherPlace">Weather</div>
- <strong id="weatherTemp">--°</strong>
- <div id="weatherDesc">Tap settings to set up weather</div>
- <div class="weather-muted">Weather by Open-Meteo</div>
+    <button id="removeWeather" title="Remove weather widget">×</button>
+    <div id="weatherPlace">Weather</div>
+    <strong id="weatherTemp">--°</strong>
+    <div id="weatherDesc">Tap settings to set up weather</div>
+    <div class="weather-muted">Weather by Open-Meteo</div>
 </div>
 
 <div id="customPanel" aria-modal="true" role="dialog">
- <div class="cp-card">
-  <div class="cp-row" style="align-items:center">
-   <div><h2>Family Frame settings</h2><p>Personalise your frame and add pages.</p></div>
-   <button class="secondary" id="closeCustom">Done</button>
-  </div>
+    <div class="cp-card">
 
-  <hr style="border-color:#46524c;width:100%">
+        <div class="cp-row" style="align-items:center">
+            <div>
+                <h2>Family Frame settings</h2>
+                <p>Personalise your frame and add pages.</p>
+            </div>
+            <button class="secondary" id="closeCustom">Done</button>
+        </div>
 
-  <h2>Photos</h2>
-  <div class="cp-row">
-   <button id="cpAddPhotos">Add photos</button>
-   <button class="secondary" id="cpPhotoSettings">Speed &amp; manage photos</button>
-  </div>
+        <hr style="border-color:#46524c;width:100%">
 
-  <hr style="border-color:#46524c;width:100%">
+        <h2>Photos</h2>
+        <div class="cp-row">
+            <button id="cpAddPhotos">Add photos</button>
+            <button class="secondary" id="cpPhotoSettings">Speed &amp; manage photos</button>
+        </div>
 
-  <div class="cp-row">
-   <button id="editLayout">Enable edit mode</button>
-   <button class="secondary" id="resetLayout">Reset clock position</button>
-  </div>
+        <hr style="border-color:#46524c;width:100%">
 
-  <div class="cp-row">
-   <div><label for="clockSize">Clock size</label><input id="clockSize" type="range" min="32" max="150" value="104"></div>
-   <div><label for="dateSize">Date size</label><input id="dateSize" type="range" min="12" max="48" value="32"></div>
-  </div>
+        <div class="cp-row">
+            <button id="editLayout">Enable edit mode</button>
+            <button class="secondary" id="resetLayout">Reset clock position</button>
+        </div>
 
-  <div class="cp-row">
-   <div><label for="clockColor">Clock colour</label><input id="clockColor" type="color" value="#ece8dc"></div>
-   <div><label for="dateColor">Date colour</label><input id="dateColor" type="color" value="#f4f0e6"></div>
-  </div>
+        <div class="cp-row">
+            <div>
+                <label for="clockSize">Clock size</label>
+                <input id="clockSize" type="range" min="32" max="150" value="104">
+            </div>
+            <div>
+                <label for="dateSize">Date size</label>
+                <input id="dateSize" type="range" min="12" max="48" value="32">
+            </div>
+        </div>
 
-  <hr style="border-color:#46524c;width:100%">
-  <h2>Widgets</h2>
-  <p>Add a weather tile using your browser's location permission.</p>
-  <button id="addWeather">Add weather widget</button>
+        <div class="cp-row">
+            <div>
+                <label for="clockColor">Clock colour</label>
+                <input id="clockColor" type="color" value="#ece8dc">
+            </div>
+            <div>
+                <label for="dateColor">Date colour</label>
+                <input id="dateColor" type="color" value="#f4f0e6">
+            </div>
+        </div>
 
-  <hr style="border-color:#46524c;width:100%">
-  <h2>Add a page or shortcut</h2>
-  <p>New pages appear when you swipe left.</p>
-  <div><label for="newPageTitle">Page name</label><input id="newPageTitle" placeholder="e.g. YouTube, Recipes, Google"></div>
-  <div><label for="newPageUrl">Website address</label><input id="newPageUrl" placeholder="https://www.example.com"></div>
-  <div class="cp-row">
-   <button id="addPage">Add page</button>
-   <button class="secondary" id="addYoutube">Add YouTube player</button>
-  </div>
-  <div id="customPageList"></div>
-  <p style="font-size:12px">YouTube Music, Spotify and Apple Music can be added as shortcuts. Playback and sign-in are controlled by those services.</p>
- </div>
+        <hr style="border-color:#46524c;width:100%">
+
+        <h2>Widgets</h2>
+        <p>Add a weather tile using your browser's location permission.</p>
+        <button id="addWeather">Add weather widget</button>
+
+        <hr style="border-color:#46524c;width:100%">
+
+        <h2>Add a page or shortcut</h2>
+        <p>New pages appear when you swipe left.</p>
+
+        <div>
+            <label for="newPageTitle">Page name</label>
+            <input id="newPageTitle" placeholder="e.g. YouTube, Recipes, Google">
+        </div>
+
+        <div>
+            <label for="newPageUrl">Website address</label>
+            <input id="newPageUrl" placeholder="https://www.example.com">
+        </div>
+
+        <div class="cp-row">
+            <button id="addPage">Add page</button>
+            <button class="secondary" id="addYoutube">Add YouTube player</button>
+        </div>
+
+        <div id="customPageList"></div>
+
+        <p style="font-size:12px">
+            YouTube Music, Spotify and Apple Music can be added as shortcuts.
+            Playback and sign-in are controlled by those services.
+        </p>
+    </div>
 </div>
 
 <script>
-(function(){
- const el=id=>document.getElementById(id);
- const get=(key,fallback)=>{
-  try{return JSON.parse(localStorage.getItem(key))??fallback}
-  catch(e){return fallback}
- };
- const put=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+(function() {
+    const el = id => document.getElementById(id);
 
- const gear=el('gearBtn');
- const panel=el('customPanel');
- const bar=el('bar');
- const weather=el('weatherWidget');
+    const get = (key, fallback) => {
+        try {
+            return JSON.parse(localStorage.getItem(key)) ?? fallback;
+        } catch(e) {
+            return fallback;
+        }
+    };
 
- let editMode=false;
- let dragTarget=null;
+    const put = (key, value) => {
+        localStorage.setItem(key, JSON.stringify(value));
+    };
 
- let pages=get('ff_custom_pages',[]);
- let prefs=get('ff_layout_prefs',{
-  clockSize:104,dateSize:32,
-  clockColor:'#ece8dc',dateColor:'#f4f0e6',
-  clockX:0,clockY:0,dateX:0,dateY:0
- });
+    const gear = el('gearBtn');
+    const panel = el('customPanel');
+    const bar = el('bar');
+    const weather = el('weatherWidget');
 
- function savePrefs(){
-  put('ff_layout_prefs',prefs);
- }
+    let editMode = false;
+    let dragTarget = null;
 
- function applyPrefs(){
-  el('time').style.fontSize=prefs.clockSize+'px';
-  el('date').style.fontSize=prefs.dateSize+'px';
+    let pages = get('ff_custom_pages', []);
+    let prefs = get('ff_layout_prefs', {
+        clockSize:104,
+        dateSize:32,
+        clockColor:'#ece8dc',
+        dateColor:'#f4f0e6',
+        clockX:0,
+        clockY:0,
+        dateX:0,
+        dateY:0
+    });
 
-  el('time').style.color=prefs.clockColor;
-  el('date').style.color=prefs.dateColor;
+    function savePrefs() {
+        put('ff_layout_prefs', prefs);
+    }
 
-  el('time').style.transform=`translate(${prefs.clockX}px,${prefs.clockY}px)`;
-  el('date').style.transform=`translate(${prefs.dateX}px,${prefs.dateY}px)`;
+    function applyPrefs() {
+        el('time').style.fontSize = prefs.clockSize + 'px';
+        el('date').style.fontSize = prefs.dateSize + 'px';
 
-  el('clockSize').value=prefs.clockSize;
-  el('dateSize').value=prefs.dateSize;
-  el('clockColor').value=prefs.clockColor;
-  el('dateColor').value=prefs.dateColor;
- }
+        el('time').style.color = prefs.clockColor;
+        el('date').style.color = prefs.dateColor;
 
- applyPrefs();
+        el('time').style.transform =
+            `translate(${prefs.clockX}px,${prefs.clockY}px)`;
 
- // Show the settings icon when the screen is touched.
- const observer=new MutationObserver(()=>{
-  gear.classList.toggle('show',el('ui').classList.contains('on'));
- });
- observer.observe(el('ui'),{
-  attributes:true,
-  attributeFilter:['class']
- });
+        el('date').style.transform =
+            `translate(${prefs.dateX}px,${prefs.dateY}px)`;
 
- gear.onclick=e=>{
-  e.stopPropagation();
-  panel.classList.add('open');
-  renderPageList();
- };
+        el('clockSize').value = prefs.clockSize;
+        el('dateSize').value = prefs.dateSize;
+        el('clockColor').value = prefs.clockColor;
+        el('dateColor').value = prefs.dateColor;
+    }
 
- el('closeCustom').onclick=()=>panel.classList.remove('open');
+    applyPrefs();
 
- panel.onclick=e=>{
-  if(e.target===panel)panel.classList.remove('open');
- };
+    // Show settings icon when the screen is active.
+    const observer = new MutationObserver(() => {
+        gear.classList.toggle(
+            'show',
+            el('ui').classList.contains('on')
+        );
+    });
 
- // Edit mode.
- el('editLayout').onclick=()=>{
-  editMode=!editMode;
-  bar.classList.toggle('editable',editMode);
-  el('editLayout').textContent=editMode?'Finish editing':'Enable edit mode';
-  toast(editMode?'Drag the clock or date to move it.':'Layout saved');
- };
+    observer.observe(el('ui'), {
+        attributes:true,
+        attributeFilter:['class']
+    });
 
- // Resize clock and date.
- ['clockSize','dateSize'].forEach(id=>{
-  el(id).oninput=e=>{
-   prefs[id]=Number(e.target.value);
-   applyPrefs();
-   savePrefs();
-  };
- });
+    gear.onclick = e => {
+        e.stopPropagation();
+        panel.classList.add('open');
+        renderPageList();
+    };
 
- // Change colours.
- ['clockColor','dateColor'].forEach(id=>{
-  el(id).oninput=e=>{
-   prefs[id]=e.target.value;
-   applyPrefs();
-   savePrefs();
-  };
- });
+    el('closeCustom').onclick = () => {
+        panel.classList.remove('open');
+    };
 
- // Reset positions.
- el('resetLayout').onclick=()=>{
-  prefs.clockX=0;
-  prefs.clockY=0;
-  prefs.dateX=0;
-  prefs.dateY=0;
-  applyPrefs();
-  savePrefs();
- };
+    panel.onclick = e => {
+        if (e.target === panel) {
+            panel.classList.remove('open');
+        }
+    };
 
- // Move clock and date separately.
- function makeMovable(element,key){
-  element.style.touchAction='none';
+    // Edit mode.
+    el('editLayout').onclick = () => {
+        editMode = !editMode;
+        bar.classList.toggle('editable', editMode);
 
-  element.addEventListener('pointerdown',e=>{
-   if(!editMode||panel.classList.contains('open'))return;
+        el('editLayout').textContent =
+            editMode ? 'Finish editing' : 'Enable edit mode';
 
-   dragTarget={
-    element,
-    key,
-    startX:e.clientX,
-    startY:e.clientY,
-    baseX:Number(prefs[key+'X']||0),
-    baseY:Number(prefs[key+'Y']||0)
-   };
+        toast(
+            editMode
+                ? 'Drag the clock or date to move it.'
+                : 'Layout saved'
+        );
+    };
 
-   element.setPointerCapture(e.pointerId);
-   e.preventDefault();
-   e.stopPropagation();
-  });
+    // Resize clock and date.
+    ['clockSize','dateSize'].forEach(id => {
+        el(id).oninput = e => {
+            prefs[id] = Number(e.target.value);
+            applyPrefs();
+            savePrefs();
+        };
+    });
 
-  element.addEventListener('pointermove',e=>{
-   if(!dragTarget||dragTarget.element!==element||!editMode)return;
+    // Change colours.
+    ['clockColor','dateColor'].forEach(id => {
+        el(id).oninput = e => {
+            prefs[id] = e.target.value;
+            applyPrefs();
+            savePrefs();
+        };
+    });
 
-   const x=dragTarget.baseX+e.clientX-dragTarget.startX;
-   const y=dragTarget.baseY+e.clientY-dragTarget.startY;
+    // Reset positions.
+    el('resetLayout').onclick = () => {
+        prefs.clockX = 0;
+        prefs.clockY = 0;
+        prefs.dateX = 0;
+        prefs.dateY = 0;
 
-   prefs[key+'X']=x;
-   prefs[key+'Y']=y;
+        applyPrefs();
+        savePrefs();
+    };
 
-   element.style.transform=`translate(${x}px,${y}px)`;
-   savePrefs();
-  });
+    // Move clock and date separately.
+    function makeMovable(element, key) {
+        element.style.touchAction = 'none';
 
-  const stop=()=>{
-   if(dragTarget&&dragTarget.element===element)dragTarget=null;
-  };
+        element.addEventListener('pointerdown', e => {
+            if (!editMode || panel.classList.contains('open')) return;
 
-  element.addEventListener('pointerup',stop);
-  element.addEventListener('pointercancel',stop);
- }
+            dragTarget = {
+                element,
+                key,
+                startX:e.clientX,
+                startY:e.clientY,
+                baseX:Number(prefs[key + 'X'] || 0),
+                baseY:Number(prefs[key + 'Y'] || 0)
+            };
 
- makeMovable(el('time'),'clock');
- makeMovable(el('date'),'date');
+            element.setPointerCapture(e.pointerId);
+            e.preventDefault();
+            e.stopPropagation();
+        });
 
- // Weather widget.
- function weatherCode(code){
-  if(code===0)return 'Clear sky';
-  if([1,2,3].includes(code))return 'Partly cloudy';
-  if([45,48].includes(code))return 'Fog';
-  if([51,53,55,56,57].includes(code))return 'Drizzle';
-  if([61,63,65,66,67,80,81,82].includes(code))return 'Rain';
-  if([71,73,75,77,85,86].includes(code))return 'Snow';
-  if([95,96,99].includes(code))return 'Thunderstorm';
-  return 'Current conditions';
- }
+        element.addEventListener('pointermove', e => {
+            if (!dragTarget || dragTarget.element !== element || !editMode) return;
 
- function loadWeather(){
-  el('weatherDesc').textContent='Getting your location…';
+            const x = dragTarget.baseX + e.clientX - dragTarget.startX;
+            const y = dragTarget.baseY + e.clientY - dragTarget.startY;
 
-  if(!navigator.geolocation){
-   el('weatherDesc').textContent='Location is unavailable in this browser.';
-   return;
-  }
+            prefs[key + 'X'] = x;
+            prefs[key + 'Y'] = y;
 
-  navigator.geolocation.getCurrentPosition(async pos=>{
-   try{
-    const lat=pos.coords.latitude;
-    const lon=pos.coords.longitude;
+            element.style.transform = `translate(${x}px,${y}px)`;
+            savePrefs();
+        });
 
-    const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=celsius`;
+        const stop = () => {
+            if (dragTarget && dragTarget.element === element) {
+                dragTarget = null;
+            }
+        };
 
-    const response=await fetch(url);
-    if(!response.ok)throw new Error('Weather request failed');
+        element.addEventListener('pointerup', stop);
+        element.addEventListener('pointercancel', stop);
+    }
 
-    const data=await response.json();
+    makeMovable(el('time'), 'clock');
+    makeMovable(el('date'), 'date');
 
-    el('weatherTemp').textContent=Math.round(data.current.temperature_2m)+'°C';
-    el('weatherDesc').textContent=weatherCode(data.current.weather_code);
-    el('weatherPlace').textContent='Your local weather';
+    // Weather widget.
+    function weatherCode(code) {
+        if (code === 0) return 'Clear sky';
+        if ([1,2,3].includes(code)) return 'Partly cloudy';
+        if ([45,48].includes(code)) return 'Fog';
+        if ([51,53,55,56,57].includes(code)) return 'Drizzle';
+        if ([61,63,65,66,67,80,81,82].includes(code)) return 'Rain';
+        if ([71,73,75,77,85,86].includes(code)) return 'Snow';
+        if ([95,96,99].includes(code)) return 'Thunderstorm';
+        return 'Current conditions';
+    }
 
-   }catch(e){
-    el('weatherDesc').textContent='Weather could not be loaded.';
-   }
-  },()=>{
-   el('weatherDesc').textContent='Location permission was not granted.';
-  });
- }
+    function loadWeather() {
+        el('weatherDesc').textContent = 'Getting your location…';
 
- el('addWeather').onclick=()=>{
-  weather.classList.add('show');
-  loadWeather();
-  put('ff_weather_enabled',true);
- };
+        if (!navigator.geolocation) {
+            el('weatherDesc').textContent =
+                'Location is unavailable in this browser.';
+            return;
+        }
 
- el('removeWeather').onclick=()=>{
-  weather.classList.remove('show');
-  put('ff_weather_enabled',false);
- };
+        navigator.geolocation.getCurrentPosition(async pos => {
+            try {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
 
- if(get('ff_weather_enabled',false)){
-  weather.classList.add('show');
-  loadWeather();
- }
+                const url =
+                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&temperature_unit=celsius`;
 
- // Add website pages.
- function addPage(title,url,kind='link'){
-  try{
-   const address=new URL(url);
-   if(!['https:','http:'].includes(address.protocol))throw new Error();
-   url=address.href;
-  }catch(e){
-   toast('Enter a valid website address starting with https://');
-   return;
-  }
+                const response = await fetch(url);
 
-  const page={
-   id:'pg_'+Date.now(),
-   title:title.trim()||'Website',
-   url,
-   kind
-  };
+                if (!response.ok) {
+                    throw new Error('Weather request failed');
+                }
 
-  pages.push(page);
-  put('ff_custom_pages',pages);
-  renderCustomPages();
-  renderPageList();
-  toast('Page added. Swipe left to find it.');
- }
+                const data = await response.json();
 
- function renderCustomPages(){
-  document.querySelectorAll('.custom-page').forEach(p=>p.remove());
+                el('weatherTemp').textContent =
+                    Math.round(data.current.temperature_2m) + '°C';
 
-  pages.forEach(p=>{
-   const section=document.createElement('section');
-   section.className='custom-page';
+                el('weatherDesc').textContent =
+                    weatherCode(data.current.weather_code);
 
-   const heading=document.createElement('h2');
-   heading.textContent=p.title;
-   section.appendChild(heading);
+                el('weatherPlace').textContent = 'Your local weather';
 
-   if(p.kind==='youtube'&&p.embed){
-    const frame=document.createElement('iframe');
-    frame.src=p.embed;
-    frame.title=p.title;
-    frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-    frame.allowFullscreen=true;
-    section.appendChild(frame);
-   }
+            } catch(e) {
+                el('weatherDesc').textContent =
+                    'Weather could not be loaded.';
+            }
+        }, () => {
+            el('weatherDesc').textContent =
+                'Location permission was not granted.';
+        });
+    }
 
-   const link=document.createElement('a');
-   link.className='custom-link';
-   link.href=p.url;
-   link.target='_blank';
-   link.rel='noopener noreferrer';
-   link.textContent='Open '+p.title+' ↗';
-   section.appendChild(link);
+    el('addWeather').onclick = () => {
+        weather.classList.add('show');
+        loadWeather();
+        put('ff_weather_enabled', true);
+    };
 
-   el('pages').appendChild(section);
-  });
- }
+    el('removeWeather').onclick = () => {
+        weather.classList.remove('show');
+        put('ff_weather_enabled', false);
+    };
 
- function renderPageList(){
-  const list=el('customPageList');
-  list.innerHTML='';
+    if (get('ff_weather_enabled', false)) {
+        weather.classList.add('show');
+        loadWeather();
+    }
 
-  if(!pages.length){
-   list.textContent='No extra pages yet.';
-   return;
-  }
+    // Add website pages.
+    function addPage(title, url, kind = 'link') {
+        try {
+            const address = new URL(url);
 
-  pages.forEach(p=>{
-   const row=document.createElement('div');
-   row.style.cssText='display:flex;align-items:center;gap:8px;margin-top:7px';
+            if (!['https:','http:'].includes(address.protocol)) {
+                throw new Error();
+            }
 
-   const name=document.createElement('span');
-   name.textContent=p.title;
-   name.style.flex='1';
+            url = address.href;
+        } catch(e) {
+            toast('Enter a valid website address starting with https://');
+            return;
+        }
 
-   const remove=document.createElement('button');
-   remove.className='secondary';
-   remove.textContent='Remove';
+        const page = {
+            id:'pg_' + Date.now(),
+            title:title.trim() || 'Website',
+            url,
+            kind
+        };
 
-   remove.onclick=()=>{
-    pages=pages.filter(x=>x.id!==p.id);
-    put('ff_custom_pages',pages);
+        pages.push(page);
+        put('ff_custom_pages', pages);
+        renderCustomPages();
+        renderPageList();
+
+        toast('Page added. Swipe left to find it.');
+    }
+
+    function renderCustomPages() {
+        document.querySelectorAll('.custom-page').forEach(p => p.remove());
+
+        pages.forEach(p => {
+            const section = document.createElement('section');
+            section.className = 'custom-page';
+
+            const heading = document.createElement('h2');
+            heading.textContent = p.title;
+            section.appendChild(heading);
+
+            if (p.kind === 'youtube' && p.embed) {
+                const frame = document.createElement('iframe');
+                frame.src = p.embed;
+                frame.title = p.title;
+                frame.allow =
+                    'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                frame.allowFullscreen = true;
+                section.appendChild(frame);
+            }
+
+            const link = document.createElement('a');
+            link.className = 'custom-link';
+            link.href = p.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'Open ' + p.title + ' ↗';
+
+            section.appendChild(link);
+            el('pages').appendChild(section);
+        });
+    }
+
+    function renderPageList() {
+        const list = el('customPageList');
+        list.innerHTML = '';
+
+        if (!pages.length) {
+            list.textContent = 'No extra pages yet.';
+            return;
+        }
+
+        pages.forEach(p => {
+            const row = document.createElement('div');
+            row.style.cssText =
+                'display:flex;align-items:center;gap:8px;margin-top:7px';
+
+            const name = document.createElement('span');
+            name.textContent = p.title;
+            name.style.flex = '1';
+
+            const remove = document.createElement('button');
+            remove.className = 'secondary';
+            remove.textContent = 'Remove';
+
+            remove.onclick = () => {
+                pages = pages.filter(x => x.id !== p.id);
+                put('ff_custom_pages', pages);
+                renderCustomPages();
+                renderPageList();
+            };
+
+            row.append(name, remove);
+            list.appendChild(row);
+        });
+    }
+
+    el('addPage').onclick = () => {
+        addPage(
+            el('newPageTitle').value,
+            el('newPageUrl').value
+        );
+    };
+
+    el('addYoutube').onclick = () => {
+        const raw = el('newPageUrl').value.trim();
+
+        const match = raw.match(
+            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/
+        );
+
+        if (!match) {
+            toast('Paste a YouTube video link first.');
+            return;
+        }
+
+        const videoId = match[1];
+        const title =
+            el('newPageTitle').value.trim() || 'YouTube video';
+
+        addPage(
+            title,
+            'https://www.youtube.com/watch?v=' + videoId,
+            'youtube'
+        );
+
+        const p = pages[pages.length - 1];
+
+        if (p && p.kind === 'youtube') {
+            p.embed =
+                'https://www.youtube-nocookie.com/embed/' + videoId;
+
+            put('ff_custom_pages', pages);
+            renderCustomPages();
+        }
+    };
+
+    // Connect existing photo controls.
+    el('cpAddPhotos').onclick = openAdd;
+
+    el('cpPhotoSettings').onclick = () => {
+        panel.classList.remove('open');
+        renderSet();
+        open('#setSheet');
+    };
+
     renderCustomPages();
     renderPageList();
-   };
-
-   row.append(name,remove);
-   list.appendChild(row);
-  });
- }
-
- el('addPage').onclick=()=>{
-  addPage(el('newPageTitle').value,el('newPageUrl').value);
- };
-
- el('addYoutube').onclick=()=>{
-  const raw=el('newPageUrl').value.trim();
-  const match=raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/);
-
-  if(!match){
-   toast('Paste a YouTube video link first.');
-   return;
-  }
-
-  const id=match[1];
-  const title=el('newPageTitle').value.trim()||'YouTube video';
-
-  addPage(title,'https://www.youtube.com/watch?v='+id,'youtube');
-
-  const p=pages[pages.length-1];
-  if(p){
-   p.embed='https://www.youtube-nocookie.com/embed/'+id;
-   put('ff_custom_pages',pages);
-   renderCustomPages();
-  }
- };
-
- // Photos buttons (wired here because this panel loads after the main script).
- el('cpAddPhotos').onclick=openAdd;
- el('cpPhotoSettings').onclick=()=>{panel.classList.remove('open');renderSet();open('#setSheet')};
-
- renderCustomPages();
- renderPageList();
 })();
 </script>
 
