@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -72,9 +71,21 @@ input,select{font:inherit;font-size:22px;padding:1.4vh 1.2vw;border-radius:10px;
 .th img{width:100%;height:100%;object-fit:cover;border-radius:8px}
 .th button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff}
 #toast{position:fixed;left:50%;bottom:12vh;transform:translateX(-50%);z-index:30;background:var(--panel);padding:1.2vh 2vw;border-radius:99px;font-size:20px;display:none}
-#dim {
-    display: none !important;
-}
+#dim { display:none !important; }
+.event-step{display:flex;flex-direction:column;gap:14px}
+.event-step[hidden]{display:none!important}
+/* Canva-style dashboard editing: only active while Edit Mode is enabled. */
+body.ff-edit-mode #bar{pointer-events:auto;z-index:100002}
+body.ff-edit-mode #bar #time,body.ff-edit-mode #bar #date,
+body.ff-edit-mode #chip,body.ff-edit-mode #weatherTile{pointer-events:auto;touch-action:none;cursor:move;outline:2px dashed #f2b84b;outline-offset:5px}
+body.ff-edit-mode .ff-selected{outline:2px solid #8e7bff!important;outline-offset:5px;position:relative}
+.ff-resize-handle{position:absolute;width:14px;height:14px;background:#8e7bff;border:2px solid #fff;border-radius:3px;z-index:100010;display:none;touch-action:none}
+body.ff-edit-mode .ff-selected .ff-resize-handle{display:block}
+.ff-resize-handle.nw{left:-8px;top:-8px;cursor:nwse-resize}.ff-resize-handle.ne{right:-8px;top:-8px;cursor:nesw-resize}
+.ff-resize-handle.sw{left:-8px;bottom:-8px;cursor:nesw-resize}.ff-resize-handle.se{right:-8px;bottom:-8px;cursor:nwse-resize}
+#editHint{display:none;color:#f2b84b;font-size:13px}
+body.ff-edit-mode #editHint{display:block}
+
 @media (prefers-reduced-motion:reduce){.slide.on .kb{animation:none}.slide{transition-duration:.5s}}
 </style>
 </head>
@@ -110,20 +121,31 @@ input,select{font:inherit;font-size:22px;padding:1.4vh 1.2vw;border-radius:10px;
 <div class="sheet" id="evSheet">
 <form id="evForm">
  <h2 style="margin:0">Add to schedule</h2>
- <input id="evTitle" placeholder="e.g. Pick up Mia from school" required>
- <div class="two">
-  <input id="evTime" type="time" required style="flex:1">
-  <select id="evKind" style="flex:1">
-   <option value="event">Event</option>
-   <option value="pickup">Pickup</option>
+ <div id="eventStep1" class="event-step">
+  <p class="small">STEP 1 OF 3 · Choose the day</p>
+  <select id="evDay" required></select>
+  <button class="btn" id="eventNext1" type="button">Continue</button>
+ </div>
+ <div id="eventStep2" class="event-step" hidden>
+  <p class="small">STEP 2 OF 3 · How often?</p>
+  <select id="evRepeat" required>
+   <option value="once">Just once</option>
+   <option value="weekly">Every week</option>
+   <option value="fortnightly">Every fortnight (2 weeks)</option>
   </select>
+  <div class="two"><button class="btn" id="eventNext2" type="button">Continue</button><button class="btn alt" id="eventBack2" type="button">Back</button></div>
  </div>
- <input id="evWho" placeholder="Who? (optional)">
- <select id="evDay"></select>
- <div class="two">
-  <button class="btn" type="submit">Save</button>
-  <button class="btn alt" type="button" data-close>Cancel</button>
+ <div id="eventStep3" class="event-step" hidden>
+  <p class="small">STEP 3 OF 3 · Event details</p>
+  <input id="evTitle" placeholder="Event name" required>
+  <div class="two">
+   <input id="evTime" type="time" required style="flex:1">
+   <select id="evKind" style="flex:1"><option value="event">Event</option><option value="pickup">Pickup</option></select>
+  </div>
+  <input id="evWho" placeholder="Who? (optional)">
+  <div class="two"><button class="btn" type="submit">Save event</button><button class="btn alt" id="eventBack3" type="button">Back</button></div>
  </div>
+ <button class="btn alt" type="button" data-close>Cancel</button>
 </form>
 </div>
 
@@ -308,14 +330,30 @@ function tick(){
  $('#time').textContent=(h%12||12)+':'+m+' '+(h<12?'am':'pm');
  $('#date').textContent=n.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
  const hm=String(h).padStart(2,'0')+':'+m;
- const nx=dayEvents(n.getDay()).find(e=>e.time>=hm);
+ const nx=dayEvents(n.getDay(),n).find(e=>e.time>=hm);
  $('#chip').textContent=nx?'Next: '+nx.title+' at '+fmt(nx.time):'';
 }
 
-const dayEvents=d=>events.filter(e=>e.day==='all'||+e.day===d).sort((a,b)=>a.time.localeCompare(b.time));
+function dateForDay(day){
+ const now=new Date(),date=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ date.setDate(date.getDate()+day-now.getDay());return date;
+}
+function dateKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0')}
+function eventOccurs(e,date){
+ if(e.day==='all')return true;
+ const repeat=e.repeat||'weekly';
+ const start=e.startDate||dateKey(dateForDay(+e.day));
+ if(repeat==='once')return dateKey(date)===start;
+ if(date.getDay()!==+e.day)return false;
+ if(repeat==='weekly')return date>=new Date(start+'T00:00:00');
+ const a=new Date(start+'T00:00:00'),b=new Date(dateKey(date)+'T00:00:00');
+ const weeks=Math.floor((b-a)/(7*24*60*60*1000));
+ return weeks>=0&&weeks%2===0;
+}
+const dayEvents=(d,date=dateForDay(d))=>events.filter(e=>eventOccurs(e,date)).sort((a,b)=>a.time.localeCompare(b.time));
 
 function renderWeek(){
- const td=new Date().getDay(),l=dayEvents(sel);
+ const td=new Date().getDay(),l=dayEvents(sel,dateForDay(sel));
  $('#tabs').innerHTML=[1,2,3,4,5,6,0].map(d=>`<button class="tab ${d===sel?'on':''} ${d===td?'tdy':''}" data-d="${d}">${DAYS[d]}</button>`).join('');
  $('#weekList').innerHTML=l.length?l.map(e=>`<div class="row"><span class="t">${fmt(e.time)}</span><span>${esc(e.title)}</span>${e.kind==='pickup'?'<span class="pk">pickup</span>':''}<span class="w">${esc(e.who||'')}</span><button class="del" data-e="${e.id}">✕</button></div>`).join(''):'<div class="empty">Nothing planned for this day. Tap + to add.</div>';
 }
@@ -365,7 +403,7 @@ $('#clear').onclick=()=>{
  renderTodos();
 };
 
-$('#evDay').innerHTML='<option value="all">Every day</option>'+[1,2,3,4,5,6,0].map(d=>`<option value="${d}">Every ${DAYS[d]}</option>`).join('');
+$('#evDay').innerHTML=[1,2,3,4,5,6,0].map(d=>`<option value="${d}">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d]}</option>`).join('');
 
 const open=id=>$(id).classList.add('open');
 const close=()=>{
@@ -388,25 +426,26 @@ $('#addBtn').onclick=()=>{
   $('#tdText').focus();
  }else{
   $('#evDay').value=String(sel);
-  open('#evSheet');
+  showEventStep(1);
+
+    open('#evSheet');
  }
 };
 
+function showEventStep(step){
+ [1,2,3].forEach(n=>$('#eventStep'+n).hidden=n!==step);
+}
+$('#eventNext1').onclick=()=>showEventStep(2);
+$('#eventNext2').onclick=()=>showEventStep(3);
+$('#eventBack2').onclick=()=>showEventStep(1);
+$('#eventBack3').onclick=()=>showEventStep(2);
 $('#evForm').onsubmit=e=>{
  e.preventDefault();
- events.push({
-  id:uid(),
-  title:$('#evTitle').value.trim(),
-  time:$('#evTime').value,
-  kind:$('#evKind').value,
-  who:$('#evWho').value.trim(),
-  day:$('#evDay').value
- });
- save('ev',events);
- e.target.reset();
- close();
- renderWeek();
- tick();
+ const day=Number($('#evDay').value),startDate=dateKey(dateForDay(day));
+ events.push({id:uid(),title:$('#evTitle').value.trim(),time:$('#evTime').value,
+  kind:$('#evKind').value,who:$('#evWho').value.trim(),day:String(day),
+  repeat:$('#evRepeat').value,startDate});
+ save('ev',events);e.target.reset();showEventStep(1);close();renderWeek();tick();
 };
 
 $('#tdForm').onsubmit=e=>{
@@ -838,9 +877,10 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   <hr style="border-color:#46524c;width:100%">
   <div class="cp-row">
    <button id="editLayout">Enable edit mode</button>
-   <button class="secondary" id="resetLayout">Reset clock position</button>
+   <button class="secondary" id="resetLayout">Reset layout</button>
   </div>
 
+  <p id="editHint">EDIT MODE IS ON · Select a widget, drag it to move, or drag a purple corner handle to resize it. Select Done Editing when finished.</p>
   <div class="cp-row">
    <div>
     <label for="clockSize">Clock size</label>
@@ -990,15 +1030,58 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  el('closeCustom').onclick=()=>panel.classList.remove('open');
  panel.onclick=e=>{if(e.target===panel)panel.classList.remove('open')};
 
+ const widgetGeometry=get('ff_widget_geometry',{});
+ let selectedWidget=null,gesture=null;
+ const editableWidgets=[el('time'),el('date'),el('chip'),el('weatherTile')];
+ ['clockSize','dateSize','clockColor','dateColor','resetLayout'].forEach(id=>{el(id).disabled=true});
+ function applyWidgetGeometry(node){
+  const id=node.id,box=widgetGeometry[id];
+  if(!box)return;
+  node.style.transform=`translate(${box.x||0}px,${box.y||0}px) scale(${box.sx||1},${box.sy||1})`;
+  node.style.transformOrigin='top left';
+ }
+ function saveWidgetGeometry(){put('ff_widget_geometry',widgetGeometry)}
+ function selectWidget(node){
+  editableWidgets.forEach(n=>{n.classList.remove('ff-selected');n.querySelectorAll('.ff-resize-handle').forEach(h=>h.remove())});
+  selectedWidget=node;node.classList.add('ff-selected');
+  ['nw','ne','sw','se'].forEach(pos=>{const h=document.createElement('span');h.className='ff-resize-handle '+pos;h.dataset.handle=pos;node.appendChild(h)})
+ }
+ editableWidgets.forEach(node=>{
+  applyWidgetGeometry(node);
+  node.addEventListener('pointerdown',e=>{
+   if(!editMode||panel.classList.contains('open'))return;
+   const handle=e.target.closest('.ff-resize-handle');selectWidget(node);
+   const g=widgetGeometry[node.id]||{x:0,y:0,sx:1,sy:1};
+   gesture={node,handle:handle?.dataset.handle||null,pointerX:e.clientX,pointerY:e.clientY,x0:g.x,y0:g.y,sx:g.sx,sy:g.sy};
+   node.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+  });
+  node.addEventListener('pointermove',e=>{
+   if(!gesture||gesture.node!==node)return;
+   const dx=e.clientX-gesture.pointerX,dy=e.clientY-gesture.pointerY;
+   const next={x:gesture.x0,y:gesture.y0,sx:gesture.sx,sy:gesture.sy};
+   if(gesture.handle){
+    const rect=node.getBoundingClientRect();
+    const baseW=rect.width/gesture.sx,baseH=rect.height/gesture.sy;
+    if(gesture.handle.includes('e'))next.sx=Math.max(.35,Math.min(8,gesture.sx+dx/baseW));
+    if(gesture.handle.includes('w'))next.sx=Math.max(.35,Math.min(8,gesture.sx-dx/baseW));
+    if(gesture.handle.includes('s'))next.sy=Math.max(.35,Math.min(8,gesture.sy+dy/baseH));
+    if(gesture.handle.includes('n'))next.sy=Math.max(.35,Math.min(8,gesture.sy-dy/baseH));
+   }else{next.x=gesture.x0+dx;next.y=gesture.y0+dy;}
+   widgetGeometry[node.id]=next;node.style.transform=`translate(${next.x}px,${next.y}px) scale(${next.sx},${next.sy})`;node.style.transformOrigin='top left';saveWidgetGeometry();
+  });
+  const end=()=>{gesture=null};node.addEventListener('pointerup',end);node.addEventListener('pointercancel',end);
+ });
  el('editLayout').onclick=()=>{
-  editMode=!editMode;
-  bar.classList.toggle('editable',editMode);
-  el('editLayout').textContent=editMode?'Finish editing':'Enable edit mode';
-  toast(editMode?'Drag the clock or date to move it.':'Layout saved');
+  editMode=!editMode;document.body.classList.toggle('ff-edit-mode',editMode);
+  el('editLayout').textContent=editMode?'Done Editing':'Enable edit mode';
+  ['clockSize','dateSize','clockColor','dateColor','resetLayout'].forEach(id=>{el(id).disabled=!editMode});
+  if(!editMode){editableWidgets.forEach(n=>{n.classList.remove('ff-selected');n.querySelectorAll('.ff-resize-handle').forEach(h=>h.remove())});selectedWidget=null;gesture=null;tileDrag=null;saveWidgetGeometry()}
+  toast(editMode?'Edit mode on: select, move, resize and adjust widgets.':'Layout saved. Dashboard adjustments are locked.');
  };
 
  ['clockSize','dateSize'].forEach(id=>{
   el(id).oninput=e=>{
+   if(!editMode)return;
    prefs[id]=Number(e.target.value);
    applyPrefs();
    savePrefs();
@@ -1007,6 +1090,7 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
 
  ['clockColor','dateColor'].forEach(id=>{
   el(id).oninput=e=>{
+   if(!editMode)return;
    prefs[id]=e.target.value;
    applyPrefs();
    savePrefs();
@@ -1014,7 +1098,10 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  });
 
  el('resetLayout').onclick=()=>{
+  if(!editMode)return;
   prefs.clockX=0;prefs.clockY=0;prefs.dateX=0;prefs.dateY=0;
+  Object.keys(widgetGeometry).forEach(k=>delete widgetGeometry[k]);saveWidgetGeometry();
+  editableWidgets.forEach(n=>{n.style.transform='';n.style.transformOrigin='';});
   applyPrefs();savePrefs();
  };
 
@@ -1039,10 +1126,9 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   element.addEventListener('pointercancel',stop);
  }
 
- makeMovable(el('time'),'clock');
- makeMovable(el('date'),'date');
+ // Clock and date are handled by the unified drag-and-resize editor above.
 
- 
+
  /* Brightness control */
  const brightnessSlider = el('screenBrightness');
  const brightnessValue = el('brightnessValue');
@@ -1165,7 +1251,7 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
   return hourly[key][best]??null;
  }
 
- async function getWeather(place){
+  async function getWeather(place){
   const location=await findCoordinates(place);
   const lat=location.latitude,lon=location.longitude;
   const forecastUrl='https://api.open-meteo.com/v1/forecast?latitude='+lat+
@@ -1379,13 +1465,14 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  });
 
  el('weatherTile').addEventListener('pointerdown',e=>{
+  if(!editMode)return;
   tileDrag={startX:e.clientX,startY:e.clientY,baseX:weather.getBoundingClientRect().left,baseY:weather.getBoundingClientRect().top};
   tileMoved=false;
   el('weatherTile').setPointerCapture(e.pointerId);
  });
 
  el('weatherTile').addEventListener('pointermove',e=>{
-  if(!tileDrag)return;
+  if(!editMode||!tileDrag)return;
   const dx=e.clientX-tileDrag.startX,dy=e.clientY-tileDrag.startY;
   if(Math.abs(dx)>7||Math.abs(dy)>7)tileMoved=true;
   if(!tileMoved)return;
@@ -1396,11 +1483,12 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
  });
 
  el('weatherTile').addEventListener('pointerup',()=>{
-  if(tileDrag&&tileMoved)keepWeatherInBounds();
+  if(editMode&&tileDrag&&tileMoved)keepWeatherInBounds();
   tileDrag=null;
  });
 
  el('weatherTile').addEventListener('click',()=>{
+  if(document.body.classList.contains('ff-edit-mode'))return;
   if(tileMoved){tileMoved=false;return}
   el('weatherDetail').classList.add('open');
   renderWeatherDetail();
@@ -1580,3 +1668,319 @@ document.getElementById("gateCode").addEventListener("keydown",function(event){
 
 </body>
 </html>
+
+<!-- FAMILY FRAME UPDATE 3.12: paste just above </body> -->
+<script>
+/* Family Frame update. Load this LAST, just before </body>. */
+(function(){
+const byId=id=>document.getElementById(id);
+ 
+/* ---------- 1. Locked widgets, corner resize in edit mode ---------- */
+const SEL='#time,#date,#chip,#p0 .hint,#weatherTile,#week>h2,#tabs,#weekList,#todos>h2,#todoList,#clear,.custom-page>*';
+const css=document.createElement('style');
+css.textContent=`
+#time,#date,#week>h2,#todos>h2{width:fit-content;margin-left:auto;margin-right:auto}
+#week>h2,#todos>h2{margin-left:0}
+body.ff-edit-mode #bar{pointer-events:none;z-index:6}
+body.ff-edit-mode :is(${SEL}){outline:2px dashed #f2b84b;outline-offset:4px;touch-action:none;cursor:move}
+body.ff-edit-mode iframe{pointer-events:none}
+#ffBox{position:fixed;display:none;z-index:99000;border:2px solid #8e7bff;pointer-events:none}
+#ffBox i{position:absolute;width:32px;height:32px;pointer-events:auto;touch-action:none}
+#ffBox i:after{content:'';position:absolute;inset:8px;background:#fff;border:3px solid #8e7bff;border-radius:50%}
+#ffBox [data-c=nw]{left:-17px;top:-17px;cursor:nwse-resize}#ffBox [data-c=ne]{right:-17px;top:-17px;cursor:nesw-resize}
+#ffBox [data-c=sw]{left:-17px;bottom:-17px;cursor:nesw-resize}#ffBox [data-c=se]{right:-17px;bottom:-17px;cursor:nwse-resize}
+#ffDone{position:fixed;left:16px;bottom:16px;z-index:99001;display:none}
+.ffChoices{display:flex;flex-wrap:wrap;gap:10px}`;
+document.head.appendChild(css);
+ 
+const box=document.createElement('div');box.id='ffBox';
+box.innerHTML=['nw','ne','sw','se'].map(c=>`<i data-c="${c}"></i>`).join('');
+const done=document.createElement('button');done.id='ffDone';done.className='btn';done.textContent='Done editing';
+document.body.append(box,done);
+ 
+let layout=load('ff_layout2',{}),editing=false,picked=null,g=null;
+const keyOf=n=>n.id||(n.closest('section').id||n.closest('section').querySelector('h2').textContent)+':'+n.tagName;
+function apply(n){
+ const v=layout[keyOf(n)]||{x:0,y:0,s:1};
+ n.style.transform='';
+ n.style.translate=v.x+'px '+v.y+'px';
+ n.style.scale=v.s;
+}
+const applyAll=()=>document.querySelectorAll(SEL).forEach(apply);
+applyAll();
+new MutationObserver(applyAll).observe(byId('pages'),{childList:true});
+ 
+const baseSetActive=setActive;
+setActive=a=>{if(!a&&editing)return;baseSetActive(a)};
+ 
+function setEditing(on){
+ editing=on;picked=g=null;
+ document.body.classList.toggle('ff-edit-mode',on);
+ done.style.display=on?'block':'none';
+ byId('editLayout').textContent=on?'Done editing':'Enable edit mode';
+ byId('customPanel').classList.remove('open');
+ if(on)setActive(true);else rs();
+ toast(on?'Drag to move. Pull a corner to resize.':'Layout saved and locked');
+}
+byId('editLayout').onclick=()=>setEditing(!editing);
+done.onclick=()=>setEditing(false);
+ 
+window.addEventListener('pointerdown',e=>{
+ if(!editing||e.target.closest('#customPanel,#gearBtn,#ffDone,.sheet'))return;
+ const corner=e.target.dataset.c;
+ let n=corner?picked:null;
+ if(!corner){
+  const hits=[...document.querySelectorAll(SEL)].filter(w=>{
+   const r=w.getBoundingClientRect();
+   if(w.closest('#bar')&&byId('bar').style.opacity==='0')return false;
+   return r.width&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+  });
+  const area=w=>{const r=w.getBoundingClientRect();return r.width*r.height};
+  n=hits.sort((a,b)=>area(a)-area(b))[0]||null;
+  picked=n;
+ }
+ if(!n)return;
+ e.preventDefault();e.stopPropagation();
+ const r=n.getBoundingClientRect();
+ g={n,corner,r,px:e.clientX,py:e.clientY,v:{x:0,y:0,s:1,...layout[keyOf(n)]}};
+},true);
+ 
+window.addEventListener('pointermove',e=>{
+ if(!g)return;
+ const{n,corner,r,v}=g,dx=e.clientX-g.px,dy=e.clientY-g.py;
+ let next={x:v.x+dx,y:v.y+dy,s:v.s};
+ if(corner){
+  /* the opposite corner stays put, shape stays in proportion */
+  const sx=corner.includes('e')?1:-1,sy=corner.includes('s')?1:-1;
+  let k=1+(dx*sx*r.width+dy*sy*r.height)/(r.width**2+r.height**2);
+  k=Math.max(.35,Math.min(6,v.s*k))/v.s;
+  next={s:v.s*k,x:v.x+sx*r.width*(k-1)/2,y:v.y+sy*r.height*(k-1)/2};
+ }
+ layout[keyOf(n)]=next;apply(n);
+},true);
+const stop=()=>{if(g){g=null;save('ff_layout2',layout)}};
+window.addEventListener('pointerup',stop,true);
+window.addEventListener('pointercancel',stop,true);
+window.addEventListener('click',e=>{
+ if(editing&&!e.target.closest('#customPanel,#gearBtn,#ffDone')){e.preventDefault();e.stopPropagation()}
+},true);
+ 
+(function frame(){
+ const r=editing&&picked&&picked.isConnected&&picked.getBoundingClientRect();
+ box.style.display=r&&r.width?'block':'none';
+ if(r)Object.assign(box.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'});
+ requestAnimationFrame(frame);
+})();
+ 
+/* Size sliders and colours keep working as before */
+[['clockSize','time'],['dateSize','date']].forEach(([input,target])=>{
+ byId(input).disabled=false;
+ byId(input).oninput=e=>{
+  byId(target).style.fontSize=e.target.value+'px';
+  save('ff_layout_prefs',{...load('ff_layout_prefs',{clockSize:104,dateSize:32,clockColor:'#ece8dc',dateColor:'#f4f0e6'}),[input]:+e.target.value});
+ };
+});
+[['clockColor','time'],['dateColor','date']].forEach(([input,target])=>{
+ byId(input).disabled=false;
+ byId(input).oninput=e=>{
+  byId(target).style.color=e.target.value;
+  save('ff_layout_prefs',{...load('ff_layout_prefs',{clockSize:104,dateSize:32,clockColor:'#ece8dc',dateColor:'#f4f0e6'}),[input]:e.target.value});
+ };
+});
+byId('resetLayout').disabled=false;
+byId('resetLayout').onclick=()=>{
+ layout={};save('ff_layout2',layout);applyAll();
+ save('ff_weather_position',null);byId('weatherWidget').removeAttribute('style');
+};
+ 
+/* ---------- 2. Add event: day, then how often, then details ---------- */
+const NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const REPEATS=[['once','Just once'],['weekly','Every week'],['fortnightly','Every fortnight'],['monthly','Every month'],['yearly','Every year']];
+const day=byId('evDay'),rep=byId('evRepeat');
+rep.innerHTML=REPEATS.map(([v,t])=>`<option value="${v}">${t}</option>`).join('');
+const when=document.createElement('select');
+byId('evTitle').before(when);
+ 
+function fillDates(){
+ const d=new Date();d.setHours(0,0,0,0);
+ d.setDate(d.getDate()+(+day.value-d.getDay()+7)%7);
+ when.innerHTML='';
+ for(let i=0;i<(rep.value==='yearly'?53:12);i++){
+  when.add(new Option('Starting '+d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'long',year:'numeric'}),dateKey(d)));
+  d.setDate(d.getDate()+7);
+ }
+}
+function choices(select,items,then){
+ const wrap=document.createElement('div');wrap.className='ffChoices';
+ items.forEach(([v,t])=>{
+  const b=document.createElement('button');b.type='button';b.className='tab';b.textContent=t;
+  b.onclick=()=>{select.value=v;then()};
+  wrap.appendChild(b);
+ });
+ select.hidden=true;select.after(wrap);
+}
+choices(day,[1,2,3,4,5,6,0].map(d=>[d,NAMES[d]]),()=>showEventStep(2));
+choices(rep,REPEATS,()=>{fillDates();showEventStep(3)});
+byId('eventNext1').hidden=byId('eventNext2').hidden=true;
+ 
+byId('evForm').onsubmit=e=>{
+ e.preventDefault();
+ events.push({id:uid(),title:byId('evTitle').value.trim(),time:byId('evTime').value,
+  kind:byId('evKind').value,who:byId('evWho').value.trim(),day:day.value,
+  repeat:rep.value,startDate:when.value});
+ save('ev',events);sel=+day.value;
+ toast('Saved. '+when.selectedOptions[0].text);
+ e.target.reset();showEventStep(1);close();renderWeek();tick();
+};
+ 
+/* Week runs Monday to Sunday, matching the tabs */
+dateForDay=d=>{
+ const n=new Date(),date=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+ date.setDate(date.getDate()+(d+6)%7-(n.getDay()+6)%7);
+ return date;
+};
+eventOccurs=(e,date)=>{
+ if(e.day==='all')return true;
+ const repeat=e.repeat||'weekly',sameDay=date.getDay()===+e.day;
+ if(!e.startDate)return sameDay;
+ const d=new Date(dateKey(date)+'T00:00:00'),s=new Date(e.startDate+'T00:00:00');
+ if(d<s)return false;
+ if(repeat==='once')return +d===+s;
+ if(repeat==='yearly')return d.getMonth()===s.getMonth()&&d.getDate()===s.getDate();
+ if(!sameDay)return false;
+ if(repeat==='fortnightly')return Math.round((d-s)/864e5)%14===0;
+ if(repeat==='monthly'){
+  /* same week of the month, e.g. 2nd Tuesday; a 5th means the last one */
+  const nth=Math.ceil(s.getDate()/7);
+  return nth===5?new Date(d.getFullYear(),d.getMonth(),d.getDate()+7).getMonth()!==d.getMonth():Math.ceil(d.getDate()/7)===nth;
+ }
+ return true;
+};
+renderWeek();tick();
+})();
+ 
+/* ---------- One-time update notice ---------- */
+(function(){
+ const VERSION='3.12';
+ if(load('ff_seen_update','')===VERSION)return;
+ const note=document.createElement('div');
+ note.className='sheet open';
+ /* just under the private access screen, so it shows after unlocking */
+ note.style.cssText='z-index:99998;align-items:center;padding:18px';
+ note.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="border-radius:20px;text-align:center">
+  <h2 style="margin:0">Update ${VERSION}</h2>
+  <p>Move and resize widgets in edit mode. Events can now repeat weekly, fortnightly, monthly or yearly.</p>
+  <button class="btn" type="button">OK</button>
+ </div>`;
+ note.querySelector('button').onclick=()=>{save('ff_seen_update',VERSION);note.remove()};
+ document.body.appendChild(note);
+})();
+</script>
+
+<script>
+/* Fix: overlays, weather search, stretchable weather, full reset */
+(function(){
+const $id=id=>document.getElementById(id);
+const panel=$id('customPanel'),pages=$id('pages'),bar=$id('bar');
+const widget=$id('weatherWidget'),tile=$id('weatherTile');
+
+const css=document.createElement('style');
+css.textContent=`
+body.ff-edit-mode #bar{z-index:6!important;pointer-events:none!important}
+body.ff-panel #ffBox,body.ff-panel #ffDone{display:none!important}
+#ffStretch{position:fixed;z-index:99002;display:none;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:#f2b84b;color:#1c2321;font-size:24px;touch-action:none}`;
+document.head.appendChild(css);
+
+/* The pull button for making weather longer or taller */
+const pull=document.createElement('button');
+pull.id='ffStretch';pull.type='button';pull.textContent='⤢';
+pull.setAttribute('aria-label','Stretch weather');
+document.body.appendChild(pull);
+
+function setSize(w,h){
+ tile.style.width=w?w+'px':'';
+ tile.style.height=h?h+'px':'';
+ const k=w?Math.min(w/94,h/54):0;
+ $id('weatherIcon').style.fontSize=k?27*k+'px':'';
+ $id('weatherTemperature').style.fontSize=k?23*k+'px':'';
+}
+const saved=load('ff_weather_size',null);
+if(saved)setSize(saved.w,saved.h);
+
+let start=null;
+pull.onpointerdown=e=>{
+ const a=widget.getBoundingClientRect();
+ Object.assign(widget.style,{left:a.left+'px',top:a.top+'px',right:'auto',bottom:'auto'});
+ start={x:e.clientX,y:e.clientY,w:tile.offsetWidth,h:tile.offsetHeight,
+  s:parseFloat(tile.style.scale)||1,left:a.left,top:a.top};
+ pull.setPointerCapture(e.pointerId);
+ e.preventDefault();
+};
+pull.onpointermove=e=>{
+ if(!start)return;
+ const w=Math.max(94,start.w+(e.clientX-start.x)/start.s);
+ const h=Math.max(54,start.h+(start.y-e.clientY)/start.s);
+ const top=start.top-(h-start.h);
+ widget.style.top=top+'px';
+ setSize(w,h);
+ save('ff_weather_size',{w,h});
+ save('ff_weather_position',{x:start.left,y:top});
+};
+pull.onpointerup=pull.onpointercancel=()=>start=null;
+
+/* Reset layout: back to the built-in look. Keeps photos, events, to-dos and locations */
+const reset=$id('resetLayout');
+let armed=null;
+reset.disabled=false;
+reset.onclick=()=>{
+ if(!armed){
+  reset.textContent='Tap again to reset';
+  armed=setTimeout(()=>{armed=null;reset.textContent='Reset layout'},3000);
+  return;
+ }
+ ['ff_layout2','ff_layout_prefs','ff_widget_geometry','ff_weather_position',
+  'ff_weather_size','ff_screen_brightness'].forEach(key=>{
+  try{localStorage.removeItem(key)}catch(e){}
+ });
+ location.reload();
+};
+
+/* Clock, date and weather only on the home screen */
+(function watch(){
+ const panelOpen=panel.classList.contains('open');
+ const away=panelOpen||!!document.querySelector('.sheet.open')||pages.scrollLeft>pages.clientWidth/2;
+ document.body.classList.toggle('ff-panel',panelOpen);
+ bar.style.visibility=widget.style.visibility=away?'hidden':'';
+ const r=tile.getBoundingClientRect();
+ const show=!away&&r.width&&document.body.classList.contains('ff-edit-mode');
+ pull.style.display=show?'block':'none';
+ if(show){
+  pull.style.left=Math.max(0,r.right-22)+'px';
+  pull.style.top=(r.top>52?r.top-52:r.bottom+8)+'px';
+ }
+ requestAnimationFrame(watch);
+})();
+
+/* Weather: make "Wollert, Victoria" searches work */
+const realFetch=window.fetch.bind(window);
+window.fetch=async(input,options)=>{
+ if(!String(input).startsWith('https://geocoding-api.open-meteo.com/'))return realFetch(input,options);
+ const url=new URL(input);
+ const [name,state='']=url.searchParams.get('name').split(',').map(t=>t.trim());
+ url.searchParams.set('name',name);
+ url.searchParams.set('count','100');
+ const response=await realFetch(url.href,options);
+ if(!response.ok||!state)return response;
+ const data=await response.json();
+ const match=(data.results||[]).filter(x=>(x.admin1||'').toLowerCase()===state.toLowerCase());
+ if(match.length)data.results=match;
+ return new Response(JSON.stringify(data));
+};
+$id('addWeatherLocation').addEventListener('click',()=>{
+ if(!$id('weatherLocationInput').value.trim())return;
+ widget.classList.add('show');
+ save('ff_weather_enabled',true);
+},true);
+if(load('ff_weather_places',[]).length)$id('refreshWeather').click();
+})();
+</script>
