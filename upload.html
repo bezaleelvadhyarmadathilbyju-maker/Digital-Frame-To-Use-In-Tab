@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Add to Family Frame</title>
+<style>
+body{margin:0;padding:32px 20px;background:#1c2321;color:#ece8dc;font:18px system-ui,sans-serif;text-align:center}
+label{display:block;max-width:400px;margin:16px auto;padding:20px;border-radius:16px;background:#f2b84b;color:#1c2321;font-weight:700}
+label.off{opacity:.4;pointer-events:none}
+input{display:none}
+</style>
+</head>
+<body>
+<h1>Add to the frame</h1>
+<label class="off">Choose photos<input type="file" accept="image/*" multiple></label><p id="status">Connecting to the frame…</p>
+
+<script src="peerjs.min.js"></script>
+<script>
+const status=document.getElementById('status');
+const buttons=document.querySelectorAll('label');
+const lock=off=>buttons.forEach(b=>b.classList.toggle('off',off));
+let conn,reply;
+
+if(typeof Peer==='undefined'){
+ status.textContent='peerjs.min.js is missing from the website.';
+}else{
+ const peer=new Peer();
+ peer.on('open',()=>{
+  conn=peer.connect(location.hash.slice(1),{reliable:true});
+  conn.on('open',()=>{lock(false);status.textContent='Connected. Choose your pictures.'});
+  conn.on('data',d=>reply&&reply(d.t==='ok'));
+  conn.on('close',()=>{lock(true);status.textContent='Disconnected. Scan the QR code again.'});
+ });
+ peer.on('error',()=>{status.textContent='Could not connect. Scan the QR code again.'});
+}
+
+/* shrink and convert to JPEG on the phone before sending */
+async function toJpeg(file){
+ const img=new Image(),url=URL.createObjectURL(file);
+ img.src=url;
+ await img.decode();
+ const k=Math.min(1,1920/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ URL.revokeObjectURL(url);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.86));
+ return blob.arrayBuffer();
+}
+
+document.querySelectorAll('input').forEach(input=>input.onchange=async()=>{
+ const files=[...input.files];
+ let sent=0;
+ lock(true);
+ for(const [i,file] of files.entries()){
+  status.textContent='Sending '+(i+1)+' of '+files.length+'…';
+  try{
+   const buf=await toJpeg(file);
+   const answer=new Promise(r=>{reply=r;setTimeout(()=>r(false),30000)});
+   conn.send({t:'photo',type:'image/jpeg',buf});
+   if(await answer)sent++;
+  }catch(e){}
+ }
+ status.textContent='Sent '+sent+' of '+files.length+'.';
+ input.value='';
+ lock(false);
+});
+</script>
+</body>
+</html>
